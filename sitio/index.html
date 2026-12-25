@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa socioeconómico abierto: Región Metropolitana</title>
+<meta name="description" content="Seis indicadores del Censo 2024 por manzana en la Región Metropolitana. Datos públicos y código abierto.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23561c45%27 d=%27M1 1h6v6H1z%27/%3E%3Cpath fill=%27%23b3627c%27 d=%27M9 1h6v6H9zM1 9h6v6H1z%27/%3E%3Cpath fill=%27%23e6b9b4%27 d=%27M9 9h6v6H9z%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="mapa" aria-label="Mapa de la Región Metropolitana"></main>
+
+<aside id="panel">
+  <header>
+    <h1>Mapa socioeconómico abierto</h1>
+    <p>Región Metropolitana, Censo 2024</p>
+  </header>
+
+  <fieldset id="capas"><legend>Indicador</legend></fieldset>
+
+  <section id="leyenda" aria-live="polite">
+    <h2 id="ley-titulo"></h2>
+    <p id="ley-nota"></p>
+    <ol id="ley-colores"></ol>
+    <ul id="ley-otros">
+      <li><i class="muestra tenue"></i>Menos de 10 hogares</li>
+      <li><i class="muestra vacia"></i>Sin dato</li>
+    </ul>
+  </section>
+
+  <section id="ficha" aria-live="polite">
+    <p class="ayuda">Toca una zona o manzana para comparar sus datos con los de su comuna.</p>
+  </section>
+
+  <div id="acciones">
+    <label for="comuna">Ir a una comuna</label>
+    <select id="comuna"><option value="">Toda la región</option></select>
+    <button type="button" id="ver-tabla">Ver tabla por comuna</button>
+  </div>
+
+  <footer>
+    <p>Son datos del Censo, no ingresos ni grupos socioeconómicos. <button type="button" class="enlace" id="ver-acerca">Fuentes y límites</button></p>
+  </footer>
+</aside>
+
+<p id="nivel" role="status"></p>
+
+<dialog id="tabla" aria-labelledby="tabla-titulo">
+  <form method="dialog"><h2 id="tabla-titulo">Indicadores por comuna</h2><button>Cerrar</button></form>
+  <div class="deslizar"><table><thead></thead><tbody></tbody></table></div>
+</dialog>
+
+<dialog id="acerca" aria-labelledby="acerca-titulo">
+  <form method="dialog"><h2 id="acerca-titulo">Fuentes y límites</h2><button>Cerrar</button></form>
+  <div class="deslizar texto">
+    <p>Todos los indicadores se calculan con conteos que publica el INE. No hay estimaciones de ingreso ni de grupo socioeconómico.</p>
+    <h3>Qué ves en cada zoom</h3>
+    <p>De lejos, zonas censales, aldeas y entidades rurales. Al acercarte, manzanas. Los colores usan la misma escala en ambos casos.</p>
+    <h3>Límites</h3>
+    <ul>
+      <li>La mitad de las manzanas tiene 27 hogares o menos. Una diferencia entre dos manzanas vecinas puede deberse a unas pocas familias.</li>
+      <li>Cerca del 1,5 % de las personas no se puede ubicar en una manzana. Cuentan en los promedios comunales, pero no se dibujan.</li>
+      <li>El INE agrupa manzanas con muy pocas viviendas, así que una misma ficha puede cubrir polígonos separados.</li>
+      <li>Los datos describen lugares, no personas: no sirven para suponer cómo vive un hogar.</li>
+    </ul>
+    <h3>Fuente y licencias</h3>
+    <p>Fuente: INE, Censo de Población y Vivienda 2024. Procesamiento propio: porcentajes, simplificación de límites y cortes de color. El INE no respalda este mapa.</p>
+    <p>Los datos derivados se comparten con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a> y el código, con licencia MIT, en <a href="https://github.com/NeyemC/mapa-socioeconomico-abierto">GitHub</a>.</p>
+  </div>
+</dialog>
+
+<script src="vendor/pmtiles.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

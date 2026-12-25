@@ -1,6 +1,6 @@
 # Datos limpios de la Región Metropolitana
 
-`scripts/limpiar_censo.py` genera `rm_unidades.parquet` (GeoParquet, EPSG:4326), `rm_comunas.csv` y `rm_control.json`.
+`scripts/limpiar_censo.py` genera `rm_unidades.parquet` y `rm_zonas.parquet` (GeoParquet, EPSG:4326), `rm_comunas.csv` y `rm_control.json`.
 
 ## Cuadratura con el INE
 
@@ -39,3 +39,5 @@ El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en un
 - **Pocos hogares.** La mediana es de 27 hogares por manzana. Las unidades con menos de 10 se marcan, no se borran.
 - **Unidades agrupadas.** El INE junta manzanas con 1 a 3 viviendas ocupadas con otras cercanas, así que un polígono puede tener partes separadas.
 - **Resumen comunal.** Hay 16 unidades con algún conteo suprimido, que no se puede sumar. El efecto en los porcentajes comunales es mínimo.
+- **Promedios comunales de escolaridad.** Se ponderan por adultos a partir de promedios por manzana redondeados a 0,1, así que son aproximados.
+- **Cortes de color.** Dejan una cantidad parecida de hogares por color y se redondean. Son los mismos para zonas y manzanas.

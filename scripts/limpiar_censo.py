@@ -6,6 +6,7 @@ Uso:
 
 Lee data/raw (ver descargar_datos.py) y escribe en data/processed:
     rm_unidades.parquet   geometría, conteos base e indicadores por unidad
+    rm_zonas.parquet      lo mismo por zona censal y aldea, para la vista lejana
     rm_comunas.csv        los mismos indicadores por comuna
     rm_control.json       cuadratura con los totales oficiales del INE
 
@@ -27,6 +28,7 @@ SALIDA = RAIZ / "data" / "processed"
 REGION = 13
 CRS_METROS = 32719  # WGS 84 / UTM 19S, para medir superficies
 POCOS_HOGARES = 10
+ESCOLARIDAD = "prom_escolaridad18"
 TOTALES = ["n_per", "n_hog", "n_vp", "n_vp_ocupada"]
 
 CIUO = [f"n_ciuo_{i}" for i in range(10)]
@@ -125,15 +127,42 @@ def leer_unidades() -> gpd.GeoDataFrame:
     return g
 
 
+def leer_zonas() -> gpd.GeoDataFrame:
+    """Zonas censales urbanas y aldeas, con los totales que publica el INE para cada una."""
+    capas = []
+    for nombre, tipo, codigo in (("Zonal", "zona", "ID_ZONA"), ("Aldeas", "aldea", "ID_ENTIDAD")):
+        rutas = list(CRUDOS.glob(f"cartografia_censo2024_R{REGION}/*_{nombre}.parquet"))
+        if len(rutas) != 1:
+            raise ErrorControl(f"falta la capa {nombre}; corre antes scripts/descargar_datos.py")
+        columnas = [codigo, "CUT", "COMUNA", "ENTIDAD", "prom_escolaridad18", *CONTEOS, "SHAPE"]
+        g = gpd.read_parquet(rutas[0], columns=columnas).rename_geometry("geometry")
+        g["tipo"] = tipo
+        g["id"] = g.pop(codigo).astype("Int64").astype("string")
+        capas.append(g)
+    g = pd.concat(capas, ignore_index=True)
+    g = g.rename(columns={
+        "CUT": "cut", "COMUNA": "comuna", "ENTIDAD": "entidad",
+        "prom_escolaridad18": "escolaridad_18",
+    })
+    if g["id"].duplicated().any():
+        raise ErrorControl("hay zonas repetidas")
+    g["comuna"] = nombre_comuna(g["comuna"])
+    g[[*CONTEOS, "escolaridad_18"]] = g[[*CONTEOS, "escolaridad_18"]].astype("Float64")
+    g["escolaridad_18"] = g["escolaridad_18"].where(g["n_per"] > 0)
+    malas = ~g.geometry.is_valid
+    g.loc[malas, "geometry"] = g.loc[malas, "geometry"].make_valid()
+    return agregar_porcentajes(g)
+
+
 def leer_tabla() -> pd.DataFrame:
     """Base manzana-entidad en csv, que incluye los contenedores comunales."""
     rutas = list(CRUDOS.glob("base_manzana_entidad_cpv24/*.csv"))
     if len(rutas) != 1:
         raise ErrorControl("falta la base manzana-entidad; corre antes scripts/descargar_datos.py")
-    usar = ["CONTENEDOR_COMUNAL", "COD_REGION", "CUT", "COMUNA", "MANZENT", *CONTEOS]
+    usar = ["CONTENEDOR_COMUNAL", "COD_REGION", "CUT", "COMUNA", "MANZENT", ESCOLARIDAD, *CONTEOS]
     t = pd.read_csv(rutas[0], sep=";", dtype="string", usecols=usar, encoding="utf-8-sig")
     t = t[t["COD_REGION"] == str(REGION)].reset_index(drop=True)
-    t[CONTEOS] = t[CONTEOS].apply(a_numero)
+    t[[ESCOLARIDAD, *CONTEOS]] = t[[ESCOLARIDAD, *CONTEOS]].apply(a_numero)
     t["CUT"] = t["CUT"].astype(int)
     return t
 
@@ -172,24 +201,39 @@ def revisar_rangos(df: pd.DataFrame) -> None:
             raise ErrorControl(f"{c}: {((v < 0) | (v > 100)).sum()} valores fuera de 0-100")
 
 
+def escolaridad_media(t: pd.DataFrame) -> float:
+    """Promedio ponderado por adultos (aproximado: el INE redondea cada unidad a 0,1)."""
+    adultos = suma(t, ADULTOS)
+    ok = adultos.notna() & (adultos > 0) & t[ESCOLARIDAD].notna()
+    return round(float((t[ESCOLARIDAD] * adultos)[ok].sum() / adultos[ok].sum()), 1)
+
+
 def resumir_comunas(t: pd.DataFrame) -> pd.DataFrame:
-    """Suma toda la comuna, incluidas las personas sin manzana asignada."""
+    """Suma toda la comuna, incluidas las personas sin manzana asignada.
+
+    La última fila (CUT igual al código de región) es el total regional.
+    """
+    t = pd.concat([t, t.assign(CUT=REGION, COMUNA="Región")], ignore_index=True)
     grupos = t.groupby("CUT")
     filas = grupos[CONTEOS].sum(min_count=1)
     # Los suprimidos no se pueden sumar: se informa cuántas unidades afectan.
     filas["unidades_con_supresion"] = t[CONTEOS].isna().any(axis=1).groupby(t["CUT"]).sum()
+    filas["escolaridad_18"] = pd.Series({c: escolaridad_media(x) for c, x in grupos})
     filas.insert(0, "comuna", nombre_comuna(grupos["COMUNA"].first()))
-    filas = agregar_porcentajes(filas)
-    return filas[["comuna", *TOTALES, *PORCENTAJES, "unidades_con_supresion"]]
+    filas = agregar_porcentajes(filas).sort_values("n_per")
+    return filas[
+        ["comuna", *TOTALES, "escolaridad_18", *PORCENTAJES, "unidades_con_supresion"]
+    ]
 
 
 def main() -> int:
     oficial = tomllib.loads((RAIZ / "controles.toml").read_text(encoding="utf-8"))[str(REGION)]
     try:
-        g, t = leer_unidades(), leer_tabla()
+        g, zonas, t = leer_unidades(), leer_zonas(), leer_tabla()
         informe = controlar(g, t, oficial)
         g = agregar_porcentajes(g)
         revisar_rangos(g)
+        revisar_rangos(zonas)
         comunas = resumir_comunas(t)
         revisar_rangos(comunas)
     except ErrorControl as e:
@@ -208,6 +252,10 @@ def main() -> int:
 
     SALIDA.mkdir(parents=True, exist_ok=True)
     g.to_parquet(SALIDA / "rm_unidades.parquet", compression="zstd")
+    zonas[[
+        "id", "tipo", "cut", "comuna", "entidad", "n_per", "n_hog", "escolaridad_18",
+        *PORCENTAJES, "geometry",
+    ]].to_crs(4326).to_parquet(SALIDA / "rm_zonas.parquet", compression="zstd")
     comunas.to_csv(SALIDA / "rm_comunas.csv", encoding="utf-8-sig")
     (SALIDA / "rm_control.json").write_text(
         json.dumps(informe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

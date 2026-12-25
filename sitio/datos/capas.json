@@ -1,0 +1,72 @@
+{
+  "zoom_manzanas": 12,
+  "hogares_region": 2599621,
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 12.7
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 34.2
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 27.7
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 75.1
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 5.9
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 33.1
+    }
+  }
+}

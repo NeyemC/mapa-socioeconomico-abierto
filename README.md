@@ -2,7 +2,17 @@
 
 Mapa socioeconómico reproducible de Chile, hecho solo con datos públicos. Parte con un piloto de la Región Metropolitana.
 
-**Estado:** etapa 1 lista: descarga y limpieza de la Región Metropolitana. Todavía no hay mapa ni estimaciones.
+**Estado:** etapa 2, mapa básico de la Región Metropolitana con seis indicadores observados. Todavía no hay estimaciones de nivel socioeconómico.
+
+## Ver el mapa
+
+Los datos del mapa ya vienen en `sitio/datos/`, así que no necesitas descargar el Censo:
+
+```bash
+python3 -m http.server 8000 -d sitio
+```
+
+Abre <http://localhost:8000>. No funciona abriendo `index.html` con doble clic.
 
 ## Descargar los datos
 
@@ -38,6 +48,14 @@ python3 scripts/limpiar_censo.py
 
 Los resultados quedan en `data/processed/`: la capa de manzanas y entidades rurales, un resumen por comuna y la cuadratura con el INE. Si los totales no calzan con [`controles.toml`](controles.toml), el script se detiene. Las variables están en [`docs/datos.md`](docs/datos.md).
 
+## Regenerar el mapa
+
+```bash
+python3 scripts/generar_mapa.py
+```
+
+Lee `data/processed/` y actualiza `sitio/datos/`. De lejos se ven zonas censales y, desde el zoom 12, manzanas.
+
 ## Plan del piloto
 
 1. **Datos:** descargar y limpiar el Censo de la RM, y cuadrar los totales con los del INE.
@@ -63,4 +81,4 @@ pytest
 
 ## Licencia
 
-Código bajo [MIT](LICENSE). Los datos conservan las licencias de sus fuentes: ver [`docs/licencias.md`](docs/licencias.md).
+Código bajo [MIT](LICENSE). Los datos de `sitio/datos/` derivan del Censo y se comparten con [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Las fuentes originales conservan sus licencias: ver [`docs/licencias.md`](docs/licencias.md).
