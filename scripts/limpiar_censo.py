@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Limpia el Censo 2024 de la RM y deja una capa de manzanas y entidades rurales.
+
+Uso:
+    python3 scripts/limpiar_censo.py
+
+Lee data/raw (ver descargar_datos.py) y escribe en data/processed:
+    rm_unidades.parquet   geometría, conteos base e indicadores por unidad
+    rm_comunas.csv        los mismos indicadores por comuna
+    rm_control.json       cuadratura con los totales oficiales del INE
+
+Si los totales no cuadran, termina con error y no escribe las capas.
+"""
+from __future__ import annotations
+
+import json
+import sys
+import tomllib
+from pathlib import Path
+
+import geopandas as gpd
+import pandas as pd
+
+RAIZ = Path(__file__).resolve().parent.parent
+CRUDOS = RAIZ / "data" / "raw" / "censo"
+SALIDA = RAIZ / "data" / "processed"
+REGION = 13
+CRS_METROS = 32719  # WGS 84 / UTM 19S, para medir superficies
+POCOS_HOGARES = 10
+TOTALES = ["n_per", "n_hog", "n_vp", "n_vp_ocupada"]
+
+CIUO = [f"n_ciuo_{i}" for i in range(10)]
+TIPO_VIV = [
+    f"n_tipo_viv_{t}"
+    for t in ("casa", "depto", "indigena", "pieza", "mediagua", "movil", "otro")
+]
+ADULTOS = ["n_edad_18_24", "n_edad_25_44", "n_edad_45_59", "n_edad_60_mas"]
+
+# nombre: (columnas del numerador, columnas del denominador)
+PORCENTAJES = {
+    "pct_terciaria": (["n_cine_terciaria_maestria_doctorado"], ADULTOS),
+    "pct_directivos_profesionales": (["n_ciuo_1", "n_ciuo_2"], CIUO),
+    "pct_internet_fija": (["n_serv_internet_fija"], ["n_hog"]),
+    "pct_hacinamiento": (["n_viv_hacinadas"], TIPO_VIV),
+    "pct_departamentos": (["n_tipo_viv_depto"], TIPO_VIV),
+    "pct_arriendo": (
+        ["n_tenencia_arrendada_contrato", "n_tenencia_arrendada_sin_contrato"],
+        ["n_hog"],
+    ),
+    "pct_60_mas": (["n_edad_60_mas"], ["n_per"]),
+}
+CONTEOS = sorted(
+    {c for num, den in PORCENTAJES.values() for c in num + den} | set(TOTALES)
+)
+IDENTIFICADORES = [
+    "id", "tipo", "cut", "comuna", "id_distrito", "id_zona", "localidad", "entidad", "categoria",
+]
+
+
+class ErrorControl(Exception):
+    """Los datos no cumplen un control de calidad."""
+
+
+def a_numero(serie: pd.Series) -> pd.Series:
+    """Convierte texto del INE a número: '*' (suprimido) y vacío quedan nulos."""
+    texto = serie.astype("string").str.strip().replace({"*": pd.NA, "": pd.NA})
+    return pd.to_numeric(texto.str.replace(",", ".", regex=False)).astype("Float64")
+
+
+def nombre_comuna(serie: pd.Series) -> pd.Series:
+    """'ISLA DE MAIPO' -> 'Isla de Maipo'."""
+    return serie.str.title().str.replace(" De ", " de ", regex=False)
+
+
+def suma(df: pd.DataFrame, columnas: list[str]) -> pd.Series:
+    """Suma por fila; si falta un sumando suprimido, el resultado es nulo, no menor."""
+    return df[columnas].sum(axis=1, skipna=False)
+
+
+def agregar_porcentajes(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+    for nombre, (num, den) in PORCENTAJES.items():
+        base = suma(df, den)
+        df[nombre] = (100 * suma(df, num) / base.where(base > 0)).round(1)
+    return df
+
+
+def leer_capa(nombre: str, tipo: str) -> gpd.GeoDataFrame:
+    rutas = list(CRUDOS.glob(f"cartografia_censo2024_R{REGION}/*_{nombre}.parquet"))
+    if len(rutas) != 1:
+        raise ErrorControl(f"falta la capa {nombre}; corre antes scripts/descargar_datos.py")
+    columnas = [
+        "MANZENT", "CUT", "COMUNA", "ID_DISTRITO", "LOCALIDAD", "ENTIDAD", "CATEGORIA",
+        "MZ_BASE_CENSO", "prom_escolaridad18", *CONTEOS, "SHAPE",
+    ]
+    if tipo == "manzana":
+        columnas.append("ID_ZONA")
+    g = gpd.read_parquet(rutas[0], columns=columnas).rename_geometry("geometry")
+    g["tipo"] = tipo
+    return g
+
+
+def leer_unidades() -> gpd.GeoDataFrame:
+    g = pd.concat(
+        [leer_capa("Manzanas", "manzana"), leer_capa("Entidades", "entidad_rural")],
+        ignore_index=True,
+    )
+    # Los códigos vienen como decimales; como texto no pierden dígitos en la web.
+    for col in ("MANZENT", "ID_DISTRITO", "ID_ZONA"):
+        g[col] = g[col].astype("Int64").astype("string")
+    g = g.rename(columns={"MANZENT": "id", "prom_escolaridad18": "escolaridad_18"})
+    g.columns = [c if c.startswith("n_") else c.lower() for c in g.columns]
+    g["comuna"] = nombre_comuna(g["comuna"])
+    if g["id"].isna().any() or g["id"].duplicated().any():
+        raise ErrorControl("hay identificadores vacíos o repetidos")
+
+    # Manzanas dibujadas que no están en la base censal: traen ceros, pero no son datos.
+    medidas = [*CONTEOS, "escolaridad_18"]
+    g[medidas] = g[medidas].astype("Float64")
+    g["con_datos"] = g["mz_base_censo"].eq(1)
+    g.loc[~g["con_datos"], medidas] = pd.NA
+
+    malas = ~g.geometry.is_valid
+    g.loc[malas, "geometry"] = g.loc[malas, "geometry"].make_valid()
+    return g
+
+
+def leer_tabla() -> pd.DataFrame:
+    """Base manzana-entidad en csv, que incluye los contenedores comunales."""
+    rutas = list(CRUDOS.glob("base_manzana_entidad_cpv24/*.csv"))
+    if len(rutas) != 1:
+        raise ErrorControl("falta la base manzana-entidad; corre antes scripts/descargar_datos.py")
+    usar = ["CONTENEDOR_COMUNAL", "COD_REGION", "CUT", "COMUNA", "MANZENT", *CONTEOS]
+    t = pd.read_csv(rutas[0], sep=";", dtype="string", usecols=usar, encoding="utf-8-sig")
+    t = t[t["COD_REGION"] == str(REGION)].reset_index(drop=True)
+    t[CONTEOS] = t[CONTEOS].apply(a_numero)
+    t["CUT"] = t["CUT"].astype(int)
+    return t
+
+
+def controlar(g: pd.DataFrame, t: pd.DataFrame, oficial: dict) -> dict:
+    """Cuadra mapa + contenedores comunales con la tabla y con el total publicado."""
+    en_mapa = t[t["CONTENEDOR_COMUNAL"] != "1"].set_index("MANZENT")
+    fuera = t[t["CONTENEDOR_COMUNAL"] == "1"]
+    con = g[g["con_datos"]].set_index("id")
+    if set(con.index) != set(en_mapa.index):
+        raise ErrorControl("el mapa y la base csv no tienen las mismas unidades")
+    if g["cut"].nunique() != oficial["comunas"]:
+        raise ErrorControl(f"se esperaban {oficial['comunas']} comunas y hay {g['cut'].nunique()}")
+
+    informe = {}
+    for v in TOTALES:
+        if not (con[v].sort_index() == en_mapa[v].sort_index()).fillna(False).all():
+            raise ErrorControl(f"{v}: difiere entre el mapa y la base csv")
+        mapa, resto = int(con[v].sum()), int(fuera[v].sum())
+        informe[v] = {
+            "oficial": oficial[v],
+            "en_mapa": mapa,
+            "sin_manzana": resto,
+            "diferencia": mapa + resto - oficial[v],
+            "pct_en_mapa": round(100 * mapa / oficial[v], 2),
+        }
+        if informe[v]["diferencia"]:
+            raise ErrorControl(f"{v}: suma {mapa + resto} y el INE publica {oficial[v]}")
+    return informe
+
+
+def revisar_rangos(df: pd.DataFrame) -> None:
+    for c in PORCENTAJES:
+        v = df[c].dropna()
+        if ((v < 0) | (v > 100)).any():
+            raise ErrorControl(f"{c}: {((v < 0) | (v > 100)).sum()} valores fuera de 0-100")
+
+
+def resumir_comunas(t: pd.DataFrame) -> pd.DataFrame:
+    """Suma toda la comuna, incluidas las personas sin manzana asignada."""
+    grupos = t.groupby("CUT")
+    filas = grupos[CONTEOS].sum(min_count=1)
+    # Los suprimidos no se pueden sumar: se informa cuántas unidades afectan.
+    filas["unidades_con_supresion"] = t[CONTEOS].isna().any(axis=1).groupby(t["CUT"]).sum()
+    filas.insert(0, "comuna", nombre_comuna(grupos["COMUNA"].first()))
+    filas = agregar_porcentajes(filas)
+    return filas[["comuna", *TOTALES, *PORCENTAJES, "unidades_con_supresion"]]
+
+
+def main() -> int:
+    oficial = tomllib.loads((RAIZ / "controles.toml").read_text(encoding="utf-8"))[str(REGION)]
+    try:
+        g, t = leer_unidades(), leer_tabla()
+        informe = controlar(g, t, oficial)
+        g = agregar_porcentajes(g)
+        revisar_rangos(g)
+        comunas = resumir_comunas(t)
+        revisar_rangos(comunas)
+    except ErrorControl as e:
+        print(f"ERROR de control: {e}", file=sys.stderr)
+        return 1
+
+    hectareas = g.geometry.to_crs(CRS_METROS).area / 10_000
+    g["hectareas"] = hectareas.round(4)
+    g["densidad_hab_ha"] = (g["n_per"] / hectareas).round(1)
+    g["escolaridad_18"] = g["escolaridad_18"].where(g["n_per"] > 0)
+    g["pocos_hogares"] = g["con_datos"] & (g["n_hog"] < POCOS_HOGARES).fillna(False)
+    g = g[[
+        *IDENTIFICADORES, "con_datos", "pocos_hogares", *TOTALES, "hectareas",
+        "densidad_hab_ha", "escolaridad_18", *PORCENTAJES, "geometry",
+    ]].to_crs(4326)
+
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    g.to_parquet(SALIDA / "rm_unidades.parquet", compression="zstd")
+    comunas.to_csv(SALIDA / "rm_comunas.csv", encoding="utf-8-sig")
+    (SALIDA / "rm_control.json").write_text(
+        json.dumps(informe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+    con = g[g["con_datos"]]
+    print(f"{oficial['nombre']}: {len(g):,} unidades, {len(con):,} con datos censales")
+    for v, r in informe.items():
+        print(f"  {v:13} oficial {r['oficial']:>9,}  en mapa {r['pct_en_mapa']:.2f} %  "
+              f"diferencia {r['diferencia']}")
+    print(f"  Unidades con menos de {POCOS_HOGARES} hogares: {int(con['pocos_hogares'].sum()):,}")
+    print(f"Archivos en {SALIDA}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

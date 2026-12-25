@@ -2,7 +2,7 @@
 
 Mapa socioeconómico reproducible de Chile, hecho solo con datos públicos. Parte con un piloto de la Región Metropolitana.
 
-**Estado:** etapa 1, descarga de datos. Todavía no hay mapa ni estimaciones.
+**Estado:** etapa 1 lista: descarga y limpieza de la Región Metropolitana. Todavía no hay mapa ni estimaciones.
 
 ## Descargar los datos
 
@@ -25,6 +25,19 @@ Son unos 136 MB, que quedan en `data/raw/`. El script verifica cada archivo, no 
 
 Los enlaces están en [`fuentes.toml`](fuentes.toml).
 
+## Limpiar el Censo
+
+Este paso usa GeoPandas, así que conviene un entorno virtual:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate      # en Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python3 scripts/limpiar_censo.py
+```
+
+Los resultados quedan en `data/processed/`: la capa de manzanas y entidades rurales, un resumen por comuna y la cuadratura con el INE. Si los totales no calzan con [`controles.toml`](controles.toml), el script se detiene. Las variables están en [`docs/datos.md`](docs/datos.md).
+
 ## Plan del piloto
 
 1. **Datos:** descargar y limpiar el Censo de la RM, y cuadrar los totales con los del INE.
@@ -44,7 +57,7 @@ Los enlaces están en [`fuentes.toml`](fuentes.toml).
 ## Pruebas
 
 ```bash
-pip install pytest
+pip install pytest -r requirements.txt
 pytest
 ```
 

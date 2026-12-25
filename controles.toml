@@ -1,0 +1,13 @@
+# Totales oficiales usados para cuadrar la limpieza.
+# Personas: INE, presentación de resultados de la Región Metropolitana (marzo de 2025).
+#   https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/13_PRESENTACION-R_REGIONAL-RM.pdf
+# Hogares y viviendas: INE, tabulado V1, cuadros 1, 3 y 5 (27 de marzo de 2025).
+#   https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/V1_Viviendas-y-hogares-censados.xlsx
+
+[13]
+nombre = "Región Metropolitana de Santiago"
+comunas = 52
+n_per = 7400741
+n_hog = 2599621
+n_vp = 2763387
+n_vp_ocupada = 2619563
