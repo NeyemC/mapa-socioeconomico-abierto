@@ -40,6 +40,7 @@ button, select { font: inherit; color: inherit; }
 }
 h1 { font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -0.01em; text-wrap: balance; }
 header p { color: var(--tinta-2); margin-top: 4px; }
+header .autor { font-size: 13px; }
 
 #panel > * { flex-shrink: 0; }
 #capas { position: relative; min-width: 0; border: 0; padding: 0; margin: 0; display: grid; gap: 2px; }

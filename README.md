@@ -2,6 +2,8 @@
 
 Grupos socioeconómicos (GSE AIM) estimados para cada manzana de la Región Metropolitana de Santiago, con datos públicos, código abierto y su margen de error.
 
+Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar, probar los modelos y documentar.
+
 ### [Abrir el mapa](https://neyemc.github.io/mapa-socioeconomico-abierto/)
 
 ![Mapa del Gran Santiago con el porcentaje estimado de hogares ABC1 por zona censal](docs/mapa.png)
