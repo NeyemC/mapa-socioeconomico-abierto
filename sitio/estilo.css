@@ -20,6 +20,7 @@ body {
   font: 15px/1.45 "Libre Franklin", system-ui, sans-serif;
   color: var(--tinta);
   background: var(--fondo-mapa);
+  overflow: hidden;
   display: grid;
   grid-template-columns: 340px minmax(0, 1fr);
 }
@@ -40,9 +41,10 @@ button, select { font: inherit; color: inherit; }
 h1 { font-size: 22px; line-height: 1.15; font-weight: 750; letter-spacing: -0.01em; text-wrap: balance; }
 header p { color: var(--tinta-2); margin-top: 4px; }
 
-#capas { border: 0; padding: 0; margin: 0; display: grid; gap: 2px; }
+#panel > * { flex-shrink: 0; }
+#capas { position: relative; min-width: 0; border: 0; padding: 0; margin: 0; display: grid; gap: 2px; }
 #capas legend { font-weight: 650; padding: 0; margin-bottom: 6px; }
-#capas label { display: block; padding: 7px 10px; border-radius: 6px; cursor: pointer; }
+#capas label { position: relative; display: block; padding: 7px 10px; border-radius: 6px; cursor: pointer; }
 #capas label:hover { background: #f1eee5; }
 #capas label:has(:checked) { background: var(--acento-suave); color: var(--acento); font-weight: 650; }
 #capas label:has(:focus-visible) { outline: 2px solid var(--acento); }
@@ -57,6 +59,10 @@ h2 { font-size: 15px; font-weight: 650; line-height: 1.3; }
 .muestra { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 1px solid #aaa493; }
 .muestra.tenue { background: #a0496a55; border-color: transparent; }
 .muestra.vacia { background: #fff; }
+
+#calles-opcion { margin-top: 10px; font-size: 13px; color: var(--tinta-2); }
+#calles-opcion label { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; color: var(--tinta); cursor: pointer; }
+#calles-opcion input { width: 16px; height: 16px; margin: 0; accent-color: var(--acento); }
 
 #ficha { border-top: 1px solid var(--linea); padding-top: 18px; }
 .ayuda { color: var(--tinta-2); }

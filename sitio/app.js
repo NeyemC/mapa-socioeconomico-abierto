@@ -10,6 +10,17 @@ const CAPAS = {
 };
 const COLORES = ["#f4dacd", "#e6b9b4", "#d18f97", "#b3627c", "#8a3a60", "#561c45"];
 const TIPOS = { zona: "Zona censal", aldea: "Aldea", entidad_rural: "Entidad rural", manzana: "Manzana" };
+/* Nombres de calles: capa externa y opcional. Si falla, el mapa sigue funcionando. */
+const CALLES = {
+  url: "https://tiles.openfreemap.org/planet",
+  letras: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+  // De menor a mayor importancia: las últimas tienen prioridad si chocan.
+  niveles: [
+    { id: "calles-menores", desde: 14, tam: 11, clases: ["minor", "residential", "unclassified", "living_street", "service"] },
+    { id: "calles-medias", desde: 12.5, tam: 12, clases: ["secondary", "tertiary"] },
+    { id: "calles-mayores", desde: 10.5, tam: 12.5, clases: ["motorway", "trunk", "primary"] },
+  ],
+};
 const RM = [[-71.72, -34.3], [-69.76, -32.92]];
 const URBANO = [[-70.86, -33.66], [-70.48, -33.32]];
 
@@ -185,6 +196,28 @@ function armarTabla() {
   $("#ver-tabla").onclick = () => $("#tabla").showModal();
 }
 
+function armarCalles() {
+  mapa.addSource("calles", { type: "vector", url: CALLES.url });
+  for (const { id, desde, tam, clases } of CALLES.niveles) {
+    mapa.addLayer({
+      id, type: "symbol", source: "calles", "source-layer": "transportation_name", minzoom: desde,
+      filter: ["in", ["get", "class"], ["literal", clases]],
+      layout: {
+        "symbol-placement": "line", "symbol-spacing": 320, "text-field": ["get", "name"],
+        "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], desde, tam, 17, tam + 3],
+      },
+      paint: { "text-color": "#26231d", "text-halo-color": "#ffffff", "text-halo-width": 1.6 },
+    });
+  }
+  mapa.on("sourcedata", (e) => {
+    if (e.sourceId === "calles" && e.tile) $("#calles-estado").textContent = "";
+  });
+  $("#con-calles").onchange = (e) => {
+    for (const { id } of CALLES.niveles) mapa.setLayoutProperty(id, "visibility", e.target.checked ? "visible" : "none");
+  };
+}
+const esDeCalles = (e) => e.sourceId === "calles" || /openfreemap/.test(`${e.error?.url} ${e.error?.message}`);
+
 /* Nombres de comunas en HTML: se ocultan los que chocan, partiendo por las más pobladas. */
 function armarEtiquetas() {
   const lista = [...porCut.values()].sort((a, b) => b.per - a.per).map((c) => {
@@ -247,6 +280,7 @@ async function iniciar() {
     attributionControl: false,
     style: {
       version: 8,
+      glyphs: CALLES.letras,
       sources: {
         zonas: { type: "vector", url: zonas },
         manzanas: { type: "vector", url: manzanas },
@@ -273,10 +307,18 @@ async function iniciar() {
   window.mapaML = mapa; // para inspeccionarlo desde la consola
 
   const rotulo = () => avisar(mapa.getZoom() >= meta.zoom_manzanas ? "Manzanas" : "Zonas censales. Acércate para ver manzanas");
-  mapa.on("error", (e) => { console.error(e.error); avisar("No se pudo cargar una parte del mapa. Recarga la página", true); });
+  mapa.on("error", (e) => {
+    console.error(e.error);
+    if (esDeCalles(e)) {
+      $("#calles-estado").textContent = "No disponibles por ahora";
+      return;
+    }
+    avisar("No se pudo cargar una parte del mapa. Recarga la página", true);
+  });
   await new Promise((ok) => mapa.once("load", ok));
   rotulo();
   mapa.on("zoomend", rotulo);
+  armarCalles();
   armarEtiquetas();
 
   const globo = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
