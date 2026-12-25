@@ -50,18 +50,27 @@ let capa = pedida in CAPAS ? pedida : "abc";
 let meta, comunas, porCut, mapa, elegida = null, sobre = null;
 
 /* Lee trozos del archivo si el servidor lo permite; si no (por ejemplo,
-   python -m http.server), lo baja completo una sola vez. */
+   python -m http.server), lo baja completo una sola vez.
+   GitHub Pages puede responder con el archivo entero mientras no lo tiene en caché:
+   como anuncia "Accept-Ranges", se reintenta antes de resignarse a bajarlo todo. */
 async function abrirTeselas(protocolo, nombre) {
   const url = new URL(`datos/${nombre}.pmtiles`, document.baseURI).href;
-  const control = new AbortController();
-  const r = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: control.signal });
-  if (!r.ok) throw new Error(`${nombre}: ${r.status}`);
-  if (r.status === 206) {
-    control.abort();
-    return `pmtiles://${url}`;
+  for (let intento = 1; ; intento++) {
+    const control = new AbortController();
+    const r = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: control.signal });
+    if (!r.ok) throw new Error(`${nombre}: ${r.status}`);
+    if (r.status === 206) {
+      control.abort();
+      return `pmtiles://${url}`;
+    }
+    if (r.headers.get("Accept-Ranges") === "bytes" && intento < 5) {
+      control.abort();
+      await new Promise((ok) => setTimeout(ok, 400 * intento));
+      continue;
+    }
+    protocolo.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([await r.blob()], nombre))));
+    return `pmtiles://${nombre}`;
   }
-  protocolo.add(new pmtiles.PMTiles(new pmtiles.FileSource(new File([await r.blob()], nombre))));
-  return `pmtiles://${nombre}`;
 }
 
 const colorDe = (k) => CAPAS[k].categoria ? ["match", ["get", k], ...COLORES_GSE.flatMap((c, i) => [i, c]), "#ffffff"] : [
