@@ -6,12 +6,12 @@ Mapa socioeconómico reproducible de Chile, hecho solo con datos públicos. Part
 
 ## Descargar los datos
 
-Necesitas Python 3.11 o superior. No hay que instalar nada más.
+Necesitas Python 3.11 o superior. No hay que instalar nada más. En Windows, usa `python` en vez de `python3`.
 
 ```bash
 git clone https://github.com/NeyemC/mapa-socioeconomico-abierto.git
 cd mapa-socioeconomico-abierto
-python scripts/descargar_datos.py
+python3 scripts/descargar_datos.py
 ```
 
 Son unos 136 MB, que quedan en `data/raw/`. El script verifica cada archivo, no repite lo que ya bajaste y registra fecha y huella SHA-256 en `data/raw/manifiesto.json`.
