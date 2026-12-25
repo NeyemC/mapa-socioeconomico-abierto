@@ -1,0 +1,69 @@
+# Catálogo de fuentes públicas. Enlaces tomados de los portales oficiales el 2026-12-25.
+#   INE:   https://censo2024.ine.gob.cl/resultados/
+#   Casen: https://observatorio.ministeriodesarrollosocial.gob.cl/encuesta-casen-2024
+# "mb" es el tamaño aproximado publicado; solo se usa para informar.
+
+[censo_cartografia_rm]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región Metropolitana (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R13.zip"
+archivo = "cartografia_censo2024_R13.zip"
+mb = 60.6
+extraer = true
+
+[censo_manzana]
+grupo = "censo"
+descripcion = "Base manzana-entidad Censo 2024, todo el país (csv)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Base_manzana_entidad_CPV24.zip"
+archivo = "base_manzana_entidad_cpv24.zip"
+mb = 24.2
+extraer = true
+
+[censo_diccionario]
+grupo = "censo"
+descripcion = "Diccionario de variables y glosas de datos agregados"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/diccionario_variables_glosas_censo2024.xlsx"
+archivo = "diccionario_variables_glosas_censo2024.xlsx"
+mb = 2.7
+
+[censo_manual_cartografia]
+grupo = "censo"
+descripcion = "Manual de uso de la cartografía Censo 2024"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Datos_agregados/Manual_uso_cartografia_CPV2024.pdf"
+archivo = "manual_uso_cartografia_cpv2024.pdf"
+mb = 1.0
+
+[casen_principal]
+grupo = "casen"
+descripcion = "Casen 2024, base principal (RData)"
+url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/casen_2024.RData"
+archivo = "casen_2024.RData"
+mb = 46.8
+
+[casen_comuna]
+grupo = "casen"
+descripcion = "Casen 2024, provincia y comuna (RData; se une por folio e id_persona)"
+url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/casen_2024_provincia_comuna.RData"
+archivo = "casen_2024_provincia_comuna.RData"
+mb = 0.6
+
+[casen_libro_codigos]
+grupo = "casen"
+descripcion = "Libro de códigos Casen 2024"
+url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/Libro_de_codigos_Casen_2024.xlsx"
+archivo = "libro_de_codigos_casen_2024.xlsx"
+mb = 0.2
+
+[casen_libro_codigos_comuna]
+grupo = "casen"
+descripcion = "Libro de códigos Casen 2024, provincia y comuna"
+url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/Libro_de_codigos_Casen_2024_prov_comuna.xlsx"
+archivo = "libro_de_codigos_casen_2024_prov_comuna.xlsx"
+mb = 0.1
+
+[casen_nota_uso]
+grupo = "casen"
+descripcion = "Nota de uso de las bases de datos Casen 2024"
+url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/Nota_uso_bases_de_datos_Casen_2024.pdf"
+archivo = "nota_uso_bases_casen_2024.pdf"
+mb = 0.2

@@ -1,0 +1,9 @@
+# Los datos se descargan con el script; nunca se suben.
+/data/
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.DS_Store
+.vscode/
+.idea/
