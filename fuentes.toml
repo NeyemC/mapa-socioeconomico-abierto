@@ -67,3 +67,10 @@ descripcion = "Nota de uso de las bases de datos Casen 2024"
 url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2024/Nota_uso_bases_de_datos_Casen_2024.pdf"
 archivo = "nota_uso_bases_casen_2024.pdf"
 mb = 0.2
+
+[casen_2022]
+grupo = "casen"
+descripcion = "Casen 2022, base principal (RData; para validar contra resultados publicados)"
+url = "https://observatorio.ministeriodesarrollosocial.gob.cl/storage/docs/casen/2022/casen_2022.RData"
+archivo = "casen_2022.RData"
+mb = 47.0

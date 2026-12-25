@@ -2,7 +2,7 @@
 """Descarga los datos públicos del proyecto desde sus fuentes oficiales.
 
 Uso:
-    python3 scripts/descargar_datos.py                 # todo (unos 136 MB)
+    python3 scripts/descargar_datos.py                 # todo (unos 183 MB)
     python3 scripts/descargar_datos.py --listar        # solo muestra el catálogo
     python3 scripts/descargar_datos.py --grupo censo   # solo Censo (o casen)
     python3 scripts/descargar_datos.py --solo censo_manzana

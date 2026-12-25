@@ -24,7 +24,7 @@ cd mapa-socioeconomico-abierto
 python3 scripts/descargar_datos.py
 ```
 
-Son unos 136 MB, que quedan en `data/raw/`. El script verifica cada archivo, no repite lo que ya bajaste y registra fecha y huella SHA-256 en `data/raw/manifiesto.json`.
+Son unos 183 MB, que quedan en `data/raw/`. El script verifica cada archivo, no repite lo que ya bajaste y registra fecha y huella SHA-256 en `data/raw/manifiesto.json`.
 
 | Opción | Qué hace |
 |---|---|
