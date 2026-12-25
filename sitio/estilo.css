@@ -48,11 +48,14 @@ header p { color: var(--tinta-2); margin-top: 4px; }
 #capas label:hover { background: #f1eee5; }
 #capas label:has(:checked) { background: var(--acento-suave); color: var(--acento); font-weight: 650; }
 #capas label:has(:focus-visible) { outline: 2px solid var(--acento); }
+.grupo { display: grid; gap: 2px; margin-bottom: 8px; }
+.grupo > span { font-size: 12.5px; color: var(--tinta-2); padding: 4px 0 2px; }
 #capas input { position: absolute; opacity: 0; pointer-events: none; }
 
 h2 { font-size: 15px; font-weight: 650; line-height: 1.3; }
 #ley-nota { color: var(--tinta-2); font-size: 13px; margin-top: 2px; }
 #ley-colores { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; margin-top: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+#ley-colores.grupos { grid-template-columns: repeat(7, 1fr); }
 #ley-colores i { display: block; height: 14px; margin-bottom: 4px; }
 #ley-colores li { white-space: nowrap; }
 #ley-otros { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; color: var(--tinta-2); }
@@ -75,6 +78,16 @@ h2 { font-size: 15px; font-weight: 650; line-height: 1.3; }
 #ficha td { white-space: nowrap; }
 #ficha td:nth-child(2) { font-weight: 650; }
 #ficha tr.activa th, #ficha tr.activa td:nth-child(2) { color: var(--acento); font-weight: 700; }
+#ficha h3 { font-size: 14px; font-weight: 650; margin: 16px 0 0; }
+#ficha .ayuda { font-size: 13px; margin-top: 4px; }
+.codigo, .conteo { font-size: 13px; color: var(--tinta-2); margin-top: 4px; }
+.codigo b { font-weight: 600; color: var(--tinta); font-variant-numeric: tabular-nums; user-select: all; }
+.gse .barra { width: 34%; padding-right: 0; }
+.gse .barra i { display: block; height: 11px; min-width: 1px; border-radius: 0 3px 3px 0; }
+#ficha .gse td:nth-child(2) { font-weight: 400; }
+#ficha .gse td:nth-child(3) { font-weight: 650; }
+#ficha .gse th, #ficha .gse td { font-size: 13px; padding-top: 4px; padding-bottom: 4px; }
+[hidden] { display: none !important; }
 .aviso { margin-top: 10px; font-size: 13px; padding: 8px 10px; background: #f6efd9; border-radius: 6px; }
 #ficha .osm { display: inline-block; margin-top: 10px; font-size: 13px; }
 a, .enlace { color: var(--acento); text-decoration: underline; text-underline-offset: 2px; }
@@ -82,10 +95,16 @@ a, .enlace { color: var(--acento); text-decoration: underline; text-underline-of
 
 #acciones { display: grid; gap: 6px; border-top: 1px solid var(--linea); padding-top: 18px; }
 #acciones label { font-weight: 650; }
-#acciones select, #ver-tabla, dialog button, .cerrar {
+#buscar { display: grid; gap: 6px; margin-bottom: 8px; }
+#buscar div { display: flex; gap: 6px; }
+#buscar input { flex: 1; min-width: 0; font: inherit; color: inherit; font-variant-numeric: tabular-nums; }
+#buscar input::placeholder { color: #8b8575; }
+#codigo-error { font-size: 13px; color: #9b2c1c; }
+#codigo-error:empty { display: none; }
+#acciones select, #buscar input, #buscar button, #ver-tabla, dialog button, .cerrar {
   min-height: 38px; padding: 6px 10px; border: 1px solid #bdb7a6; border-radius: 6px; background: #fff; cursor: pointer;
 }
-#ver-tabla:hover, dialog button:hover, .cerrar:hover { background: #f1eee5; }
+#ver-tabla:hover, #buscar button:hover, dialog button:hover, .cerrar:hover { background: #f1eee5; }
 .cerrar { min-height: 30px; padding: 2px 9px; font-size: 13px; }
 footer { font-size: 13px; color: var(--tinta-2); margin-top: auto; }
 
@@ -133,11 +152,14 @@ dialog h2 { font-size: 18px; }
   header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   h1 { font-size: 16px; } header p { font-size: 13px; margin: 0; }
   #capas { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px; min-width: 0; scrollbar-width: none; }
+  .grupo { display: flex; gap: 6px; margin: 0; align-items: center; flex: none; }
+  .grupo > span { white-space: nowrap; }
   #capas legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   #capas label { flex: none; min-height: 40px; display: grid; place-items: center; border: 1px solid var(--linea); white-space: nowrap; }
   #ley-colores { margin-top: 6px; } #ley-otros { margin-top: 6px; }
   #ficha, #acciones { padding-top: 12px; }
-  #acciones select, #ver-tabla { min-height: 44px; }
+  #acciones select, #ver-tabla, #buscar input, #buscar button { min-height: 44px; }
+  #buscar input { font-size: 16px; }
   #panel.con-ficha #leyenda { order: 1; }
 }
 @media (prefers-reduced-motion: no-preference) { #capas label { transition: background-color .12s; } }

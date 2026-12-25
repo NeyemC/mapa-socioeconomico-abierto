@@ -29,4 +29,16 @@ def test_cuantil_ponderado():
 
 def test_capas_publicadas_calzan_con_el_script():
     datos = json.loads((m.SALIDA / "capas.json").read_text(encoding="utf-8"))
-    assert set(datos["capas"]) == set(m.CAPAS)
+    assert set(datos["capas"]) == set(m.CAPAS) | set(m.ESTIMADAS)
+
+
+def test_nombres_rurales_y_urbanos():
+    g = pd.DataFrame({
+        "tipo": ["entidad_rural", "entidad_rural", "manzana", "manzana", "entidad_rural"],
+        "categoria": ["Caserío", "Indeterminada", "Aldea", "Ciudad", "Indeterminada"],
+        "entidad": ["EL MANZANO DE LA PUNTA", "INDETERMINADA", "EL PARRÓN", "BUIN", "INDETERMINADA"],
+        "localidad": ["X", "ISLA DE MAIPO", "ALTO JAHUEL", "BUIN", "INDETERMINADA"],
+    })
+    r = m.nombres(g)
+    assert r[:3].tolist() == ["El Manzano de la Punta", "Sector Isla de Maipo", "El Parrón"]
+    assert pd.isna(r[3]) and r[4] == "Entidad sin nombre"

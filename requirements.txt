@@ -1,2 +1,4 @@
 geopandas>=1.0
 pyarrow>=16
+pyreadr>=0.5
+scikit-learn>=1.5

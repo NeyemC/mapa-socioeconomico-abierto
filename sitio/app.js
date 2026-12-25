@@ -1,6 +1,9 @@
 import * as maplibregl from "./vendor/maplibre-gl.mjs";
 
 const CAPAS = {
+  abc: { corto: "GSE alto (ABC1)", titulo: "Hogares ABC1", nota: "Suma de los grupos AB, C1a y C1b", unidad: " %", estimada: true },
+  de: { corto: "GSE bajo (D y E)", titulo: "Hogares D y E", nota: "Suma de los grupos D y E", unidad: " %", estimada: true },
+  top: { corto: "Grupo más probable", titulo: "Grupo más probable", nota: "Léelo con cuidado: casi siempre hay varios grupos mezclados. E y C1b casi no aparecen, aunque existan. Toca un lugar para ver el reparto completo", estimada: true, categoria: true },
   esc: { corto: "Escolaridad", titulo: "Años de escolaridad promedio", nota: "Personas de 18 años o más", unidad: " años" },
   ter: { corto: "Educación terciaria", titulo: "Con educación terciaria", nota: "Técnica superior, universitaria o postgrado, sobre personas de 18 años o más", unidad: " %" },
   pro: { corto: "Directivos y profesionales", titulo: "Directivos y profesionales", nota: "Sobre ocupados con ocupación declarada", unidad: " %" },
@@ -9,7 +12,9 @@ const CAPAS = {
   arr: { corto: "Arriendo", titulo: "Hogares que arriendan", nota: "Con o sin contrato, sobre el total de hogares", unidad: " %" },
 };
 const COLORES = ["#f4dacd", "#e6b9b4", "#d18f97", "#b3627c", "#8a3a60", "#561c45"];
-const TIPOS = { zona: "Zona censal", aldea: "Aldea", entidad_rural: "Entidad rural", manzana: "Manzana" };
+const GRUPOS = ["E", "D", "C3", "C2", "C1b", "C1a", "AB"];
+const COLORES_GSE = ["#f4dacd", "#e6b9b4", "#d18f97", "#b3627c", "#a04a6c", "#7d2f58", "#561c45"];
+const OBSERVADAS = Object.keys(CAPAS).filter((k) => !CAPAS[k].estimada);
 /* Nombres de calles: capa externa y opcional. Si falla, el mapa sigue funcionando. */
 const CALLES = {
   url: "https://tiles.openfreemap.org/planet",
@@ -41,7 +46,7 @@ const avisar = (texto, error = false) => {
 };
 
 const pedida = new URLSearchParams(location.search).get("capa");
-let capa = pedida in CAPAS ? pedida : "esc";
+let capa = pedida in CAPAS ? pedida : "abc";
 let meta, comunas, porCut, mapa, elegida = null, sobre = null;
 
 /* Lee trozos del archivo si el servidor lo permite; si no (por ejemplo,
@@ -59,7 +64,7 @@ async function abrirTeselas(protocolo, nombre) {
   return `pmtiles://${nombre}`;
 }
 
-const colorDe = (k) => [
+const colorDe = (k) => CAPAS[k].categoria ? ["match", ["get", k], ...COLORES_GSE.flatMap((c, i) => [i, c]), "#ffffff"] : [
   "case", ["==", ["typeof", ["get", k]], "number"],
   ["step", ["get", k], COLORES[0], ...meta.capas[k].cortes.flatMap((c, i) => [c, COLORES[i + 1]])],
   "#ffffff",
@@ -67,7 +72,19 @@ const colorDe = (k) => [
 const OPACIDAD = ["case", ["==", ["get", "poc"], 1], 0.4, 1];
 
 function pintarLeyenda() {
-  const { titulo, nota } = CAPAS[capa];
+  const { titulo, nota, categoria } = CAPAS[capa];
+  $("#ley-colores").classList.toggle("grupos", !!categoria);
+  if (categoria) {
+    $("#ley-titulo").textContent = titulo;
+    $("#ley-nota").textContent = `${nota}.`;
+    $("#ley-colores").replaceChildren(...GRUPOS.map((g, i) => {
+      const li = crear("li"), muestra = crear("i");
+      muestra.style.background = COLORES_GSE[i];
+      li.append(muestra, g);
+      return li;
+    }));
+    return;
+  }
   const { cortes, region } = meta.capas[capa];
   $("#ley-titulo").textContent = titulo;
   $("#ley-nota").textContent = `${nota}. Región: ${valor(region, capa)}`;
@@ -92,28 +109,77 @@ function cambiarCapa(k) {
   if (elegida) pintarFicha(elegida);
 }
 
+/* Código INE de manzana: comuna (5), distrito (2), área (1), zona o localidad (3), manzana o entidad (3).
+   El de zona no lleva área: comuna (5), distrito (2), zona (3). */
+function identificar(p) {
+  const n = (a, b) => Number(p.id.slice(a, b)), comuna = porCut.get(p.cut).comuna;
+  if (p.t === "entidad_rural") return { nombre: p.nom, lugar: `${comuna}, entidad rural` };
+  if (p.t === "aldea") return { nombre: `Aldea ${p.nom}`, lugar: comuna };
+  if (p.t === "zona") return { nombre: `Zona ${n(7, 10)}`, lugar: `${comuna}, distrito ${n(5, 7)}` };
+  return { nombre: `Manzana ${n(11, 14)}`, lugar: p.nom ? `${comuna}, aldea ${p.nom}` : `${comuna}, distrito ${n(5, 7)}, zona ${n(8, 11)}` };
+}
+
+/* "21,183,…" en décimas de punto: siete grupos, ABC1 mín. y máx., D y E mín. y máx. */
+const leerGse = (p) => (p.g ? p.g.split(",").map((v) => v / 10) : null);
+const rango = (a, b) => `${nf.format(Math.round(a))} % y ${nf.format(Math.round(b))} %`;
+
+function bloqueGse(p, c) {
+  const caja = crear("section", null, "gse"), d = leerGse(p);
+  caja.append(crear("h3", "Grupos socioeconómicos (estimado)"));
+  if (!d) {
+    caja.append(crear("p", "Sin estimación: faltan datos del Censo.", "ayuda"));
+    return caja;
+  }
+  const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), enc = crear("tr"), max = Math.max(...d.slice(0, 7));
+  enc.append(...["Grupo", "", "Aquí", "Comuna", "Región"].map((t) => crear("th", t)));
+  th.append(enc);
+  for (let i = 6; i >= 0; i--) {
+    const tr = crear("tr"), celda = crear("td", null, "barra"), barra = crear("i"), com = c[`gse_${GRUPOS[i]}`];
+    barra.style.cssText = `width:${(100 * d[i]) / max}%;background:${COLORES_GSE[i]}`;
+    celda.append(barra);
+    tr.append(crear("th", GRUPOS[i]), celda, crear("td", `${nf1.format(d[i])} %`), crear("td", com == null ? "s/d" : `${nf1.format(com)} %`), crear("td", `${nf1.format(meta.grupos_region[i])} %`));
+    tb.append(tr);
+  }
+  tabla.append(th, tb);
+  caja.append(tabla, crear("p", `Con el margen de error, ABC1 estaría entre ${rango(d[7], d[8])}, y D y E, entre ${rango(d[9], d[10])}.`, "ayuda"));
+  return caja;
+}
+
 function pintarFicha({ p, punto }) {
-  const c = porCut.get(p.cut);
+  const c = porCut.get(p.cut), quien = identificar(p);
   const ficha = $("#ficha");
   const cabeza = crear("div", null, "ficha-cabeza"), textos = crear("div");
   textos.append(
-    crear("h2", c.comuna),
-    crear("p", `${TIPOS[p.t]}${p.hog == null ? "" : `, ${plural(p.hog, "hogar", "hogares")}`}${p.per == null ? "" : ` y ${plural(p.per, "persona", "personas")}`}`),
+    crear("h2", quien.nombre),
+    crear("p", quien.lugar),
   );
   const cerrar = crear("button", "Cerrar", "cerrar");
   cerrar.type = "button";
   cerrar.onclick = () => elegir(null);
   cabeza.append(textos, cerrar);
-  ficha.replaceChildren(cabeza);
+  const codigo = crear("p", "Código INE ", "codigo"), copiar = crear("button", "Copiar", "enlace");
+  copiar.type = "button";
+  copiar.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(p.id);
+      copiar.textContent = "Copiado";
+    } catch {
+      copiar.textContent = "Selecciónalo para copiarlo";
+    }
+  };
+  codigo.append(crear("b", p.id), " ", copiar);
+  ficha.replaceChildren(cabeza, codigo);
+  if (p.hog != null) ficha.append(crear("p", `${plural(p.hog, "hogar", "hogares")}${p.per == null ? "" : ` y ${plural(p.per, "persona", "personas")}`}`, "conteo"));
 
   if (p.hog == null) {
     ficha.append(crear("p", "No hay hogares registrados aquí. Puede ser un parque, comercio, industria o un terreno que no está en la base censal.", "aviso"));
   } else {
     if (p.poc === 1) ficha.append(crear("p", "Tiene menos de 10 hogares: un solo hogar cambia mucho los porcentajes.", "aviso"));
+    ficha.append(bloqueGse(p, c), crear("h3", "Datos del Censo"));
     const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), fila = crear("tr");
     fila.append(...["Indicador", "Aquí", "Comuna", "Región"].map((t) => crear("th", t)));
     th.append(fila);
-    for (const k of Object.keys(CAPAS)) {
+    for (const k of OBSERVADAS) {
       const tr = crear("tr", null, k === capa ? "activa" : "");
       tr.append(crear("th", CAPAS[k].corto), ...[p[k], c[k], meta.capas[k].region].map((v) =>
         crear("td", v == null ? "s/d" : nf1.format(v) + (k === "esc" ? "" : " %"))));
@@ -138,7 +204,7 @@ function elegir(nueva) {
     pintarFicha(nueva);
     if (matchMedia("(max-width: 760px)").matches) $("#ficha").scrollIntoView({ block: "start" });
   } else {
-    $("#ficha").replaceChildren(crear("p", "Toca una zona o manzana para comparar sus datos con los de su comuna.", "ayuda"));
+    $("#ficha").replaceChildren(crear("p", "Toca una zona o manzana para ver sus grupos socioeconómicos y compararla con su comuna.", "ayuda"));
   }
 }
 
@@ -150,9 +216,52 @@ function irAComuna(cut) {
   mapa.fitBounds(b, { padding: 30 });
 }
 
+/* Busca una manzana, entidad, zona o aldea por su código y la deja elegida. */
+let codigos;
+async function buscarCodigo(texto) {
+  const id = texto.replace(/[\s.·-]/g, "");
+  if (!/^\d+$/.test(id)) throw new Error("Escribe solo los números del código.");
+  if (!porCut.has(Number(id.slice(0, 5)))) throw new Error("Los primeros cinco dígitos no corresponden a una comuna de la RM.");
+  codigos ??= fetch("datos/codigos.json").then((r) => (r.ok ? r.json() : Promise.reject()));
+  let todos;
+  try {
+    todos = await codigos;
+  } catch {
+    codigos = undefined;
+    throw new Error("No se pudo cargar el buscador. Intenta de nuevo.");
+  }
+  const lugar = todos[id.slice(0, 5)]?.[id.slice(5)];
+  if (!lugar) throw new Error("No encontré ese código. El de una manzana o entidad rural tiene 14 dígitos y el de una zona, 10.");
+  const [lng, lat, zoom] = lugar, capaMapa = zoom >= meta.zoom_manzanas ? "manzanas" : "zonas";
+  mapa.jumpTo({ center: [lng, lat], zoom });
+  await new Promise((ok) => mapa.once("idle", ok));
+  const f = mapa.querySourceFeatures(capaMapa, { sourceLayer: capaMapa, filter: ["==", ["get", "id"], id] })[0];
+  if (!f) throw new Error("Encontré el lugar, pero no cargaron sus datos. Intenta de nuevo.");
+  elegir({ p: f.properties, punto: { lng, lat } });
+  $("#ficha").scrollIntoView({ block: "start" });
+}
+
+function armarBuscador() {
+  const error = $("#codigo-error"), boton = $("#buscar button");
+  $("#codigo").oninput = () => { error.textContent = ""; };
+  $("#buscar").onsubmit = async (e) => {
+    e.preventDefault();
+    error.textContent = "";
+    if (!$("#codigo").value.trim()) { error.textContent = "Escribe un código."; return; }
+    boton.disabled = true;
+    try {
+      await buscarCodigo($("#codigo").value);
+    } catch (x) {
+      error.textContent = x.message;
+    } finally {
+      boton.disabled = false;
+    }
+  };
+}
+
 function armarTabla() {
-  const cols = ["comuna", "hog", ...Object.keys(CAPAS)];
-  const nombres = { comuna: "Comuna", hog: "Hogares", ...Object.fromEntries(Object.entries(CAPAS).map(([k, c]) => [k, k === "esc" ? "Escolaridad (años)" : `${c.corto} (%)`])) };
+  const cols = ["comuna", "hog", ...Object.keys(CAPAS).filter((k) => !CAPAS[k].categoria)];
+  const nombres = { comuna: "Comuna", hog: "Hogares", ...Object.fromEntries(Object.entries(CAPAS).map(([k, c]) => [k, k === "esc" ? "Escolaridad (años)" : k === "abc" ? "ABC1 (%)" : k === "de" ? "D y E (%)" : `${c.corto} (%)`])) };
   let orden = "comuna", desc = false;
   const cuerpo = $("#tabla tbody"), cabeza = crear("tr");
   const fila = (d, total) => {
@@ -174,7 +283,7 @@ function armarTabla() {
     const filas = [...porCut.values()].sort((a, b) =>
       (orden === "comuna" ? a.comuna.localeCompare(b.comuna, "es") : a[orden] - b[orden]) * (desc ? -1 : 1));
     const region = { comuna: "Región Metropolitana", hog: meta.hogares_region };
-    for (const k of Object.keys(CAPAS)) region[k] = meta.capas[k].region;
+    for (const k of cols.slice(2)) region[k] = meta.capas[k].region;
     cuerpo.replaceChildren(fila(region, true), ...filas.map((d) => fila(d)));
     [...cabeza.children].forEach((th, i) => {
       const activa = cols[i] === orden;
@@ -259,10 +368,14 @@ async function iniciar() {
     Object.assign(input, { type: "radio", name: "capa", value: k, checked: k === capa });
     input.onchange = () => { cambiarCapa(k); label.scrollIntoView({ block: "nearest", inline: "center" }); };
     label.append(input, c.corto);
-    $("#capas").append(label);
+    $(c.estimada ? "#capas-estimadas" : "#capas-observadas").append(label);
   }
   for (const c of [...porCut.values()].sort((a, b) => a.comuna.localeCompare(b.comuna, "es"))) $("#comuna").append(new Option(c.comuna, c.cut));
   $("#comuna").onchange = (e) => irAComuna(Number(e.target.value));
+  $("#err-abc").textContent = nf1.format(meta.errores.abc);
+  $("#err-de").textContent = nf1.format(meta.errores.de);
+  $("#mar-min").textContent = meta.margenes["100+"];
+  $("#mar-max").textContent = meta.margenes["1-9"];
   $("#ver-acerca").onclick = () => $("#acerca").showModal();
   pintarLeyenda();
   armarTabla();
@@ -303,7 +416,7 @@ async function iniciar() {
   mapa.keyboard.disableRotation();
   mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
-  mapa.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: "Fuente: INE, Censo 2024 (CC BY-SA 4.0). Procesamiento propio" }), "bottom-right");
+  mapa.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: "Fuente: INE, Censo 2024; MDSF, Casen 2024; matriz GSE AIM 2023. Procesamiento propio (CC BY-SA 4.0)" }), "bottom-right");
   window.mapaML = mapa; // para inspeccionarlo desde la consola
 
   const rotulo = () => avisar(mapa.getZoom() >= meta.zoom_manzanas ? "Manzanas" : "Zonas censales. Acércate para ver manzanas");
@@ -320,6 +433,7 @@ async function iniciar() {
   mapa.on("zoomend", rotulo);
   armarCalles();
   armarEtiquetas();
+  armarBuscador();
 
   const globo = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
   const activas = () => [mapa.getZoom() >= meta.zoom_manzanas ? "manzanas" : "zonas"];
@@ -333,7 +447,11 @@ async function iniciar() {
       if (sobre !== clave) {
         sobre = clave;
         const caja = crear("div");
-        caja.append(crear("b", valor(p[capa], capa)), crear("div", `${porCut.get(p.cut).comuna}, ${TIPOS[p.t].toLowerCase()}`));
+        const d = CAPAS[capa].estimada && leerGse(p), i = capa === "abc" ? 7 : 9;
+        if (CAPAS[capa].categoria) caja.append(crear("b", d ? `${GRUPOS[p.top]}, con ${nf.format(Math.round(d[p.top]))} % de los hogares` : "Sin dato"));
+        else caja.append(crear("b", valor(p[capa], capa)));
+        if (d && !CAPAS[capa].categoria) caja.append(crear("div", `Margen: entre ${rango(d[i], d[i + 1])}`));
+        caja.append(crear("div", `${identificar(p).nombre}, ${porCut.get(p.cut).comuna}`));
         globo.setDOMContent(caja).addTo(mapa);
       }
     });

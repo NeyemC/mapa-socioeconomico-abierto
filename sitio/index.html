@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mapa socioeconómico abierto: Región Metropolitana</title>
-<meta name="description" content="Seis indicadores del Censo 2024 por manzana en la Región Metropolitana. Datos públicos y código abierto.">
+<meta name="description" content="Grupos socioeconómicos estimados e indicadores del Censo 2024 por manzana en la Región Metropolitana. Datos públicos y código abierto.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23561c45%27 d=%27M1 1h6v6H1z%27/%3E%3Cpath fill=%27%23b3627c%27 d=%27M9 1h6v6H9zM1 9h6v6H1z%27/%3E%3Cpath fill=%27%23e6b9b4%27 d=%27M9 9h6v6H9z%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="estilo.css">
@@ -15,34 +15,42 @@
 <aside id="panel">
   <header>
     <h1>Mapa socioeconómico abierto</h1>
-    <p>Región Metropolitana, Censo 2024</p>
+    <p>Región Metropolitana, Censo y Casen 2024</p>
   </header>
 
-  <fieldset id="capas"><legend>Indicador</legend></fieldset>
+  <fieldset id="capas"><legend>Qué mostrar</legend>
+    <div class="grupo" id="capas-estimadas"><span>Estimado</span></div>
+    <div class="grupo" id="capas-observadas"><span>Observado en el Censo</span></div>
+  </fieldset>
 
   <section id="leyenda" aria-live="polite">
     <h2 id="ley-titulo"></h2>
     <p id="ley-nota"></p>
     <ol id="ley-colores"></ol>
     <ul id="ley-otros">
-      <li><i class="muestra tenue"></i>Menos de 10 hogares</li>
+      <li id="ley-pocos"><i class="muestra tenue"></i>Menos de 10 hogares</li>
       <li><i class="muestra vacia"></i>Sin dato</li>
     </ul>
     <p id="calles-opcion"><label><input type="checkbox" id="con-calles" checked autocomplete="off">Nombres de calles</label> <span id="calles-estado"></span></p>
   </section>
 
   <section id="ficha" aria-live="polite">
-    <p class="ayuda">Toca una zona o manzana para comparar sus datos con los de su comuna.</p>
+    <p class="ayuda">Toca una zona o manzana para ver sus grupos socioeconómicos y compararla con su comuna.</p>
   </section>
 
   <div id="acciones">
+    <form id="buscar" novalidate>
+      <label for="codigo">Buscar por código INE</label>
+      <div><input id="codigo" inputmode="numeric" autocomplete="off" placeholder="13118041004034" aria-describedby="codigo-error"><button>Buscar</button></div>
+      <p id="codigo-error" aria-live="polite"></p>
+    </form>
     <label for="comuna">Ir a una comuna</label>
     <select id="comuna"><option value="">Toda la región</option></select>
     <button type="button" id="ver-tabla">Ver tabla por comuna</button>
   </div>
 
   <footer>
-    <p>Son datos del Censo, no ingresos ni grupos socioeconómicos. <button type="button" class="enlace" id="ver-acerca">Fuentes y límites</button></p>
+    <p>Los grupos socioeconómicos son estimaciones, no mediciones. <button type="button" class="enlace" id="ver-acerca">Fuentes y límites</button></p>
   </footer>
 </aside>
 
@@ -56,9 +64,15 @@
 <dialog id="acerca" aria-labelledby="acerca-titulo">
   <form method="dialog"><h2 id="acerca-titulo">Fuentes y límites</h2><button>Cerrar</button></form>
   <div class="deslizar texto">
-    <p>Todos los indicadores se calculan con conteos que publica el INE. No hay estimaciones de ingreso ni de grupo socioeconómico.</p>
+    <h3>Grupos socioeconómicos</h3>
+    <p>Son una estimación. El Censo no pregunta ingresos, así que se clasificaron los hogares de la encuesta Casen 2024 con la matriz GSE AIM 2023, y un modelo aprendió cómo se relaciona cada grupo con la educación, la ocupación, el empleo, las edades y el tamaño del hogar, que también están en el Censo.</p>
+    <p>El total regional se ajusta a Casen. En las 27 comunas con más muestra, y sin usar sus propios datos, el error medio fue de <span id="err-abc"></span> puntos en ABC1 y <span id="err-de"></span> en D y E.</p>
+    <p>Cada manzana tiene su propia estimación, y las zonas y comunas suman sus manzanas. El margen típico en ABC1 va de ± <span id="mar-min"></span> puntos en manzanas de 100 hogares o más a ± <span id="mar-max"></span> en las de menos de 10. No existe un dato público para comprobar una manzana en particular.</p>
+    <p>El resultado dice cómo se repartirían los hogares, no a qué grupo pertenece cada uno. No debe usarse para asignar beneficios ni excluir a nadie.</p>
+    <h3>Indicadores del Censo</h3>
+    <p>Se calculan con conteos que publica el INE, sin modelos.</p>
     <h3>Qué ves en cada zoom</h3>
-    <p>De lejos, zonas censales, aldeas y entidades rurales. Al acercarte, manzanas. Los colores usan la misma escala en ambos casos.</p>
+    <p>De lejos, zonas censales, aldeas y entidades rurales. Al acercarte, manzanas. Los colores usan la misma escala en ambos casos, y el grupo más probable de una zona es el de su reparto total.</p>
     <h3>Límites</h3>
     <ul>
       <li>La mitad de las manzanas tiene 27 hogares o menos. Una diferencia entre dos manzanas vecinas puede deberse a unas pocas familias.</li>
@@ -67,7 +81,7 @@
       <li>Los datos describen lugares, no personas: no sirven para suponer cómo vive un hogar.</li>
     </ul>
     <h3>Fuente y licencias</h3>
-    <p>Fuente: INE, Censo de Población y Vivienda 2024. Procesamiento propio: porcentajes, simplificación de límites y cortes de color. El INE no respalda este mapa.</p>
+    <p>Fuente: INE, Censo de Población y Vivienda 2024. Ministerio de Desarrollo Social y Familia, Casen 2024. Matriz de clasificación: AIM Chile, GSE AIM 2023. Procesamiento propio: porcentajes, estimaciones, simplificación de límites y cortes de color. Ninguna de estas instituciones respalda este mapa.</p>
     <p>Los nombres de calles son solo una referencia visual y no entran en los cálculos. Vienen de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (licencia ODbL) a través de <a href="https://openfreemap.org">OpenFreeMap</a>, un servicio externo al que tu navegador se conecta para mostrarlos.</p>
     <p>Los datos derivados se comparten con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a> y el código, con licencia MIT, en <a href="https://github.com/NeyemC/mapa-socioeconomico-abierto">GitHub</a>.</p>
   </div>
