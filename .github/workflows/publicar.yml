@@ -16,6 +16,8 @@ jobs:
       url: ${{ steps.sitio.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # Marca la versión para que nadie mezcle archivos nuevos con otros en caché.
+      - run: sed -i -E "s/\"(estilo\.css|app\.js)\"/\"\1?v=${GITHUB_SHA::7}\"/" sitio/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
