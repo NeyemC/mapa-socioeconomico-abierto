@@ -94,6 +94,8 @@ h2 { font-size: 15px; font-weight: 650; line-height: 1.3; }
 a, .enlace { color: var(--acento); text-decoration: underline; text-underline-offset: 2px; }
 .enlace { border: 0; background: none; padding: 0; cursor: pointer; }
 
+#elegir-region { display: grid; gap: 6px; }
+#elegir-region label { font-weight: 650; }
 #acciones { display: grid; gap: 6px; border-top: 1px solid var(--linea); padding-top: 18px; }
 #acciones label { font-weight: 650; }
 #buscar { display: grid; gap: 6px; margin-bottom: 8px; }
@@ -102,7 +104,7 @@ a, .enlace { color: var(--acento); text-decoration: underline; text-underline-of
 #buscar input::placeholder { color: #8b8575; }
 #codigo-error { font-size: 13px; color: #9b2c1c; }
 #codigo-error:empty { display: none; }
-#acciones select, #buscar input, #buscar button, #ver-tabla, dialog button, .cerrar {
+#region, #acciones select, #buscar input, #buscar button, #ver-tabla, dialog button, .cerrar {
   min-height: 38px; padding: 6px 10px; border: 1px solid #bdb7a6; border-radius: 6px; background: #fff; cursor: pointer;
 }
 #ver-tabla:hover, #buscar button:hover, dialog button:hover, .cerrar:hover { background: #f1eee5; }
@@ -158,6 +160,8 @@ dialog h2 { font-size: 18px; }
   #capas legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   #capas label { flex: none; min-height: 40px; display: grid; place-items: center; border: 1px solid var(--linea); white-space: nowrap; }
   #ley-colores { margin-top: 6px; } #ley-otros { margin-top: 6px; }
+  #elegir-region { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  #region { min-height: 44px; }
   #ficha, #acciones { padding-top: 12px; }
   #acciones select, #ver-tabla, #buscar input, #buscar button { min-height: 44px; }
   #buscar input { font-size: 16px; }

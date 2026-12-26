@@ -27,9 +27,21 @@ def test_cuantil_ponderado():
     assert r[0] == 1
 
 
-def test_capas_publicadas_calzan_con_el_script():
-    datos = json.loads((m.SALIDA / "capas.json").read_text(encoding="utf-8"))
-    assert set(datos["capas"]) == set(m.CAPAS) | set(m.ESTIMADAS)
+def test_regiones_publicadas_calzan_con_el_script():
+    regiones = json.loads((m.SITIO / "regiones.json").read_text(encoding="utf-8"))
+    assert {str(r["region"]) for r in regiones} == set(m.l.regiones())
+    cortes = []
+    for r in regiones:
+        carpeta = m.SITIO / f"r{r['region']:02d}"
+        datos = json.loads((carpeta / "capas.json").read_text(encoding="utf-8"))
+        assert datos["region"] == r["region"]
+        assert set(datos["capas"]) == set(m.CAPAS) | set(m.ESTIMADAS)
+        cortes.append({k: c["cortes"] for k, c in datos["capas"].items()})
+        # Cada código se guarda como comuna + resto, con 4 o 5 dígitos de comuna.
+        codigos = json.loads((carpeta / "codigos.json").read_text(encoding="utf-8"))
+        largo = 13 if r["region"] < 10 else 14
+        assert all(len(c + x) in (largo, largo - 4, len(c) + 2) for c, d in codigos.items() for x in d)
+    assert all(c == cortes[0] for c in cortes)  # un color significa lo mismo en todas
 
 
 def test_nombres_rurales_y_urbanos():

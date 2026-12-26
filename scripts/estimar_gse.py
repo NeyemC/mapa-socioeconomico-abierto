@@ -2,16 +2,18 @@
 """Estima la distribución de hogares por grupo socioeconómico (GSE AIM 2023) en cada manzana.
 
 Uso:
-    python3 scripts/estimar_gse.py
+    python3 scripts/estimar_gse.py              # Región Metropolitana
+    python3 scripts/estimar_gse.py --region 1   # otra región (Tarapacá)
 
 1. Clasifica los hogares de Casen 2024 con la matriz GSE AIM 2023.
 2. Aprende, por conglomerado, cómo se relaciona la composición de los hogares con el GSE,
    usando solo variables que también publica el Censo.
-3. Aplica esa relación a cada manzana y entidad rural de la RM.
+3. Aplica esa relación a cada manzana y entidad rural de la región.
 4. Ajusta el total regional a Casen. Las comunas no se ajustan: sirven para validar.
 5. Suma las manzanas para obtener zonas y comunas, así todo es coherente.
 
-Escribe data/processed/rm_gse.parquet, rm_gse_comunas.csv y modelo/validacion.json.
+Escribe, con el número de región, data/processed/r13_gse.parquet, r13_gse_comunas.csv
+y modelo/validacion_r13.json.
 """
 from __future__ import annotations
 
@@ -140,28 +142,30 @@ def indicadores_censo(c: pd.DataFrame) -> pd.DataFrame:
         "ocup": razon(s("n_ocupado"), pet),
         "p60": razon(s("n_edad_60_mas"), personas),
         "nin": razon(s("n_edad_0_5", "n_edad_6_13"), personas),
-        "tam": razon(personas, hogares),
+        "tam": razon(s("en_hogares"), hogares),
         "uni": razon(s("n_hog_unipersonales"), hogares),
     }
     return pd.DataFrame(f)
 
 
 def leer_censo() -> pd.DataFrame:
-    """Una fila por manzana o entidad de la RM, con la zona a la que pertenece."""
+    """Una fila por manzana o entidad de la región, con la zona a la que pertenece."""
     ruta = next(l.CRUDOS.glob("base_manzana_entidad_cpv24/*.csv"))
     ident = ["CONTENEDOR_COMUNAL", "COD_REGION", "CUT", "COMUNA", "MANZENT", "AREA_C",
              "CATEGORIA", "ID_ZONA", "ID_ENTIDAD"]
     t = pd.read_csv(ruta, sep=";", dtype="string", encoding="utf-8-sig",
-                    usecols=[*ident, l.ESCOLARIDAD, *CENSO])
+                    usecols=[*ident, l.ESCOLARIDAD, l.PERSONAS_HOGAR, *CENSO])
     t = t[t["COD_REGION"] == str(l.REGION)].reset_index(drop=True)
-    t[[l.ESCOLARIDAD, *CENSO]] = t[[l.ESCOLARIDAD, *CENSO]].apply(l.a_numero).astype(float)
+    medidas = [l.ESCOLARIDAD, l.PERSONAS_HOGAR, *CENSO]
+    t[medidas] = t[medidas].apply(l.a_numero).astype(float)
+    t["en_hogares"] = t["n_per"] - l.personas_colectivas(t)
     t["CUT"] = t["CUT"].astype(int)
     return t
 
 
 def agregar_censo(t: pd.DataFrame, clave) -> pd.DataFrame:
     adultos = t[l.ADULTOS].sum(axis=1).where(t[l.ESCOLARIDAD].notna())
-    x = t[CENSO].groupby(clave).sum()
+    x = t[[*CENSO, "en_hogares"]].groupby(clave).sum()
     x["escolaridad"] = (t[l.ESCOLARIDAD] * adultos).groupby(clave).sum() / adultos.groupby(clave).sum()
     return x
 
@@ -172,7 +176,7 @@ def asignar_zona(t: pd.DataFrame) -> pd.Series:
     En el csv los códigos largos vienen en notación científica, así que la zona y la
     aldea se toman de la cartografía, que conserva todos los dígitos.
     """
-    ruta = next(l.CRUDOS.glob(f"cartografia_censo2024_R{l.REGION}/*_Manzanas.parquet"))
+    ruta = l.capa_censal("Manzanas")
     m = pd.read_parquet(ruta, columns=["MANZENT", "ID_ZONA", "ID_ENTIDAD", "CATEGORIA"])
     codigo = m["ID_ENTIDAD"].where(m["CATEGORIA"] == "Aldea", m["ID_ZONA"])
     mapa = pd.Series(
@@ -239,6 +243,7 @@ def error_estandar(p, hogares, var_modelo, area: float):
 
 
 def main() -> int:
+    l.elegir_region("Estima el GSE de cada manzana de una región.")
     warnings.filterwarnings("ignore", category=FutureWarning)
     d, h = leer_casen()
     x = indicadores_casen(d, h, "cod_upm")
@@ -247,8 +252,8 @@ def main() -> int:
     info = h.groupby("cod_upm").agg(comuna=("comuna", "first"), region=("region", "first"),
                                     estrato=("estrato", "first"), n=("expr", "size")).loc[x.index]
     n = info["n"].to_numpy(float)
-    rm = h[h["region"] == l.REGION]
-    objetivo = rm.groupby("gse")["expr"].sum().reindex(range(7)).to_numpy()
+    de_region = h[h["region"] == l.REGION]
+    objetivo = de_region.groupby("gse")["expr"].sum().reindex(range(7)).to_numpy()
     objetivo = objetivo / objetivo.sum()
 
     t = leer_censo()
@@ -258,11 +263,13 @@ def main() -> int:
     unica = pd.Series(0, index=t.index)
     brecha = (
         indicadores_censo(agregar_censo(t, unica)).iloc[0]
-        - indicadores_casen(d[d["region"] == l.REGION].assign(r=0), rm.assign(r=0), "r", True).iloc[0]
+        - indicadores_casen(d[d["region"] == l.REGION].assign(r=0), de_region.assign(r=0), "r", True).iloc[0]
     )[x.columns]
-    hogares_rm = t["n_hog"].sum()
+    hogares_region = t["n_hog"].sum()
     xm = indicadores_censo(t)[x.columns] - brecha
-    validas = (t["n_hog"] > 0) & xm.notna().all(axis=1)
+    # Casen no encuesta recintos colectivos. Donde pesan mucho, los datos por persona
+    # describen al recinto y no a los pocos hogares de la manzana: no se estima.
+    validas = (t["n_hog"] > 0) & xm.notna().all(axis=1) & ~l.es_colectiva(t)
     t, xm = t[validas].reset_index(drop=True), xm[validas].reset_index(drop=True)
     hog = t["n_hog"].to_numpy()
 
@@ -273,12 +280,12 @@ def main() -> int:
     por_estrato = [np.flatnonzero(info["estrato"] == e) for e in info["estrato"].unique()]
     obj_upm = h.pivot_table(index="cod_upm", columns="gse", values="expr", aggfunc="sum",
                             fill_value=0).loc[x.index].to_numpy()
-    es_rm = (info["region"] == l.REGION).to_numpy()
+    es_region = (info["region"] == l.REGION).to_numpy()
     niveles = {"manzana": t["MANZENT"], "zona": t["zona"]}
     rep = {k: [] for k in niveles}
     for _ in range(REPLICAS):
         i = np.concatenate([rng.choice(e, len(e)) for e in por_estrato])
-        o = obj_upm[i[es_rm[i]]].sum(0)
+        o = obj_upm[i[es_region[i]]].sum(0)
         q = calibrar(entrenar(x.iloc[i], s[i], n[i])(xm), hog, o / o.sum())
         for k, clave in niveles.items():
             z = q if k == "manzana" else resumir(q, hog, clave).to_numpy()
@@ -310,25 +317,35 @@ def main() -> int:
     r = pd.concat(partes, ignore_index=True)
     r = r[~r["id"].str.startswith("contenedor")]
     r = r[~r["id"].isin(t.loc[t["CONTENEDOR_COMUNAL"] == "1", "MANZENT"])]
-    r.to_parquet(l.SALIDA / "rm_gse.parquet", index=False)
+    r.to_parquet(l.procesado("gse.parquet"), index=False)
 
     # Validación: cada comuna se predice sin su propia muestra y se compara con Casen.
     pc = np.zeros_like(p)
     codigos = np.random.default_rng(SEMILLA).permutation(t["CUT"].unique())
-    for fuera in np.array_split(codigos, 8):
+    for fuera in np.array_split(codigos, min(8, len(codigos))):
         i, ix = ~info["comuna"].isin(fuera).to_numpy(), t["CUT"].isin(fuera).to_numpy()
         pc[ix] = entrenar(x[i], s[i], n[i])(xm[ix])
     pc = resumir(calibrar(pc, hog, objetivo), hog, t["CUT"])
-    directo, tam = distribucion(rm, "comuna"), rm.groupby("comuna").size()
+    directo, tam = distribucion(de_region, "comuna"), de_region.groupby("comuna").size()
     c = tam.index[tam >= 200]
-    val = {"comunas_comparadas": len(c), "hogares_casen_rm": len(rm), "variables": len(x.columns)}
+    val = {"comunas_comparadas": len(c), "hogares_casen": len(de_region), "variables": len(x.columns)}
     for nombre, cols in (("abc1", ABC1), ("de", DE)):
         a, b = 100 * pc.loc[c, cols].sum(axis=1), 100 * directo.loc[c, cols].sum(axis=1)
         val[nombre] = {
             "error_medio": round(float((a - b).abs().mean()), 1),
             "sesgo": round(float((a - b).mean()), 1),
-            "correlacion": round(float(np.corrcoef(a, b)[0, 1]), 3),
+            # Con muy pocas comunas la correlación no dice nada.
+            "correlacion": round(float(np.corrcoef(a, b)[0, 1]), 3) if len(c) >= 5 else None,
         }
+    # Prueba más dura: el modelo no ve ningún hogar de la región ni se ajusta a su total.
+    pr = entrenar(x[~es_region], s[~es_region], n[~es_region])(x[es_region])
+    peso = obj_upm[es_region].sum(1)
+    pr = (pr * peso[:, None]).sum(0) / peso.sum()
+    val["sin_ver_la_region"] = {
+        nombre: {"modelo": round(100 * float(pr[cols].sum()), 1),
+                 "casen": round(100 * float(objetivo[cols].sum()), 1)}
+        for nombre, cols in (("abc1", ABC1), ("de", DE))
+    }
     val["error_de_area_pts"] = {"abc1": round(100 * area[0], 1), "de": round(100 * area[1], 1)}
     m = r[r["nivel"] == "manzana"]
     semi = (m["abc1_max"] - m["abc1_min"]) / 2
@@ -337,17 +354,17 @@ def main() -> int:
         for nombre, a, b in (("1-9", 1, 10), ("10-19", 10, 20), ("20-39", 20, 40),
                              ("40-99", 40, 100), ("100+", 100, 1e9))
     }
-    val["rm"] = dict(zip(GRUPOS, (100 * objetivo).round(1).tolist()))
-    (l.RAIZ / "modelo" / "validacion.json").write_text(
+    val["region"] = dict(zip(GRUPOS, (100 * objetivo).round(1).tolist()))
+    (l.RAIZ / "modelo" / f"validacion_{l.prefijo()}.json").write_text(
         json.dumps(val, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     rc = (100 * resumir(p, hog, t["CUT"])).set_axis([f"gse_{g}" for g in GRUPOS], axis=1)
     rc["abc1"], rc["de"] = rc.iloc[:, ABC1].sum(axis=1), rc.iloc[:, DE].sum(axis=1)
     rc.index.name = "cut"
-    rc.round(1).to_csv(l.SALIDA / "rm_gse_comunas.csv")
+    rc.round(1).to_csv(l.procesado("gse_comunas.csv"))
     print(json.dumps(val, indent=1, ensure_ascii=False))
     print(f"{len(m):,} manzanas y entidades con estimación; "
-          f"{100 * m['n_hog'].sum() / hogares_rm:.1f} % de los hogares")
+          f"{100 * m['n_hog'].sum() / hogares_region:.1f} % de los hogares")
     return 0
 
 

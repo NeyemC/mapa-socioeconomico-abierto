@@ -1,27 +1,38 @@
-# Datos de la Región Metropolitana
+# Datos
+
+Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana y `r01_` para Tarapacá.
 
 ## Datos limpios del Censo
 
-`scripts/limpiar_censo.py` genera `rm_unidades.parquet` y `rm_zonas.parquet` (GeoParquet, EPSG:4326), `rm_comunas.csv` y `rm_control.json`.
+`scripts/limpiar_censo.py` genera `rNN_unidades.parquet` y `rNN_zonas.parquet` (GeoParquet, EPSG:4326), `rNN_comunas.csv` y `rNN_control.json`.
 
 ### Cuadratura con el INE
 
-| Total | INE | En el mapa | Sin manzana asignada | Diferencia |
+| Región Metropolitana | INE | En el mapa | Sin manzana asignada | Diferencia |
 |---|---:|---:|---:|---:|
 | Personas | 7.400.741 | 7.291.744 | 108.997 | 0 |
 | Hogares | 2.599.621 | 2.557.483 | 42.138 | 0 |
 | Viviendas particulares | 2.763.387 | 2.721.369 | 42.018 | 0 |
 | Viviendas particulares ocupadas | 2.619.563 | 2.577.833 | 41.730 | 0 |
 
-El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en una manzana. No se pueden dibujar, pero sí se suman en `rm_comunas.csv`.
+| Tarapacá | INE | En el mapa | Sin manzana asignada | Diferencia |
+|---|---:|---:|---:|---:|
+| Personas | 369.806 | 358.910 | 10.896 | 0 |
+| Hogares | 121.511 | 117.717 | 3.794 | 0 |
+| Viviendas particulares | 143.175 | 139.405 | 3.770 | 0 |
+| Viviendas particulares ocupadas | 122.072 | 118.328 | 3.744 | 0 |
+
+El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en una manzana. No se pueden dibujar, pero sí se suman en `rNN_comunas.csv`.
 
 ### Variables
 
 | Variable | Definición |
 |---|---|
-| `id` | Código INE de manzana o entidad (MANZENT), como texto de 14 dígitos: comuna (5), distrito (2), área (1), zona o localidad (3) y manzana o entidad (3). En las aldeas, el cuarto tramo es el código de la entidad |
+| `id` | Código INE de manzana o entidad (MANZENT), como texto de 14 dígitos: comuna (5), distrito (2), área (1), zona o localidad (3) y manzana o entidad (3). En las aldeas, el cuarto tramo es el código de la entidad. En las regiones 1 a 9 tiene 13 dígitos, porque el INE omite el cero inicial de la comuna |
 | `tipo` | `manzana` o `entidad_rural` |
 | `con_datos` | Falso si la manzana está dibujada, pero no en la base censal |
+| `personas_colectivas` | Personas que no viven en hogares: total de personas menos hogares por su tamaño promedio (aproximado, porque el INE redondea el promedio a 0,1) |
+| `recinto_colectivo` | Verdadero si son 5 o más y superan el 20 % de las personas. No se estima el GSE |
 | `pocos_hogares` | Menos de 10 hogares: sus porcentajes son inestables |
 | `densidad_hab_ha` | Personas por hectárea (superficie medida en UTM 19S) |
 | `escolaridad_18` | Promedio de años de escolaridad, 18 años o más |
@@ -35,6 +46,8 @@ El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en un
 
 ### Decisiones
 
+Las cifras de esta lista son de la Región Metropolitana, salvo que se indique otra cosa.
+
 - **Suprimido no es cero.** El INE oculta algunos valores con `*`. Quedan nulos, y también todo porcentaje que dependa de ellos.
 - **Manzanas sin base censal.** Hay 16.352 manzanas que traen ceros en la cartografía, pero no figuran en la base. Quedan sin dato.
 - **Inmigrantes queda fuera.** Está suprimido en 11.929 de las 50.362 manzanas con hogares (24 %), y mostrarlo sesgaría el mapa.
@@ -42,11 +55,12 @@ El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en un
 - **Unidades agrupadas.** El INE junta manzanas con 1 a 3 viviendas ocupadas con otras cercanas, así que un polígono puede tener partes separadas.
 - **Resumen comunal.** Hay 16 unidades con algún conteo suprimido, que no se puede sumar. El efecto en los porcentajes comunales es mínimo.
 - **Promedios comunales de escolaridad.** Se ponderan por adultos a partir de promedios por manzana redondeados a 0,1, así que son aproximados.
-- **Cortes de color.** Dejan una cantidad parecida de hogares por color y se redondean. Son los mismos para zonas y manzanas.
+- **Cortes de color.** Dejan una cantidad parecida de hogares por color y se redondean. Se calculan con la Región Metropolitana y se usan en todas las regiones, para zonas y manzanas: un color siempre significa lo mismo.
+- **Terreno sin entidad.** En Tarapacá, la cartografía del INE deja 1.169 km² al oeste de Pozo Almonte sin asignar a ninguna entidad. No faltan hogares, porque los totales cuadran. Se ve como «sin dato».
 
 ## Estimaciones por grupo socioeconómico
 
-`scripts/estimar_gse.py` genera `rm_gse.parquet` y `rm_gse_comunas.csv`. El método está en [`gse.md`](gse.md).
+`scripts/estimar_gse.py` genera `rNN_gse.parquet` y `rNN_gse_comunas.csv`. El método está en [`gse.md`](gse.md).
 
 | Variable | Definición |
 |---|---|
@@ -58,12 +72,20 @@ El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en un
 
 ## Archivos del sitio
 
-`scripts/generar_mapa.py` escribe en `sitio/datos/`:
+`scripts/generar_mapa.py` escribe en `sitio/datos/rNN/`:
 
 | Archivo | Contenido |
 |---|---|
 | `zonas.pmtiles` | Zonas censales, aldeas y entidades rurales, para la vista lejana |
 | `manzanas.pmtiles` | Manzanas y entidades rurales, desde el zoom 12 |
-| `comunas.geojson` | Límites, indicadores y grupos de las 52 comunas |
-| `capas.json` | Cortes de color, promedios regionales y errores |
+| `comunas.geojson` | Límites, indicadores y grupos de las comunas |
+| `capas.json` | Cortes de color, promedios regionales, errores y vista inicial |
 | `codigos.json` | Ubicación de cada código INE, para el buscador |
+
+`sitio/datos/regiones.json` lista las regiones disponibles para el selector.
+
+## Agregar una región
+
+1. Suma su cartografía a `fuentes.toml`.
+2. Suma sus totales oficiales y su vista inicial a `controles.toml`.
+3. Corre los pasos 2 a 4 con `--region`.

@@ -48,6 +48,21 @@ def test_control_falla_si_no_cuadra():
         l.controlar(*datos_control(total=31))
 
 
+def test_recinto_colectivo_no_cuenta_como_hogares():
+    df = pd.DataFrame({"n_per": [482.0, 100.0, 110.0, 0.0], "n_hog": [5.0, 33.0, 33.0, 0.0],
+                       "prom_per_hog": [3.0, 3.0, 3.0, None]}).astype("Float64")
+    assert l.personas_colectivas(df)[:3].tolist() == [467, 0, 11]
+    assert l.es_colectiva(df).tolist() == [True, False, False, False]
+
+
+def test_elegir_region(monkeypatch):
+    monkeypatch.setattr(l, "REGION", 13)
+    l.elegir_region("", ["--region", "1"])
+    assert l.procesado("gse.parquet").name == "r01_gse.parquet"
+    with pytest.raises(SystemExit):
+        l.elegir_region("", ["--region", "99"])
+
+
 def test_nombre_comuna():
     r = l.nombre_comuna(pd.Series(["ISLA DE MAIPO", "ÑUÑOA"]))
     assert r.tolist() == ["Isla de Maipo", "Ñuñoa"]

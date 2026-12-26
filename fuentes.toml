@@ -11,6 +11,14 @@ archivo = "cartografia_censo2024_R13.zip"
 mb = 60.6
 extraer = true
 
+[censo_cartografia_tarapaca]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Tarapacá (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R01.zip"
+archivo = "cartografia_censo2024_R01.zip"
+mb = 8.5
+extraer = true
+
 [censo_manzana]
 grupo = "censo"
 descripcion = "Base manzana-entidad Censo 2024, todo el país (csv)"

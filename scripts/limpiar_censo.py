@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Limpia el Censo 2024 de la RM y deja una capa de manzanas y entidades rurales.
+"""Limpia el Censo 2024 de una región y deja una capa de manzanas y entidades rurales.
 
 Uso:
-    python3 scripts/limpiar_censo.py
+    python3 scripts/limpiar_censo.py              # Región Metropolitana
+    python3 scripts/limpiar_censo.py --region 1   # otra región (Tarapacá)
 
-Lee data/raw (ver descargar_datos.py) y escribe en data/processed:
-    rm_unidades.parquet   geometría, conteos base e indicadores por unidad
-    rm_zonas.parquet      lo mismo por zona censal y aldea, para la vista lejana
-    rm_comunas.csv        los mismos indicadores por comuna
-    rm_control.json       cuadratura con los totales oficiales del INE
+Lee data/raw (ver descargar_datos.py) y escribe en data/processed, con el número de región:
+    r13_unidades.parquet  geometría, conteos base e indicadores por unidad
+    r13_zonas.parquet     lo mismo por zona censal y aldea, para la vista lejana
+    r13_comunas.csv       los mismos indicadores por comuna
+    r13_control.json      cuadratura con los totales oficiales del INE
 
 Si los totales no cuadran, termina con error y no escribe las capas.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import tomllib
@@ -25,10 +27,12 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parent.parent
 CRUDOS = RAIZ / "data" / "raw" / "censo"
 SALIDA = RAIZ / "data" / "processed"
-REGION = 13
+REGION = 13  # se cambia con --region
 CRS_METROS = 32719  # WGS 84 / UTM 19S, para medir superficies
 POCOS_HOGARES = 10
 ESCOLARIDAD = "prom_escolaridad18"
+PERSONAS_HOGAR = "prom_per_hog"
+MAX_COLECTIVO = 0.2  # proporción de personas en recintos desde la que no se estima el GSE
 TOTALES = ["n_per", "n_hog", "n_vp", "n_vp_ocupada"]
 
 CIUO = [f"n_ciuo_{i}" for i in range(10)]
@@ -63,6 +67,34 @@ class ErrorControl(Exception):
     """Los datos no cumplen un control de calidad."""
 
 
+def regiones() -> dict:
+    """Regiones disponibles, con sus totales oficiales (controles.toml)."""
+    return tomllib.loads((RAIZ / "controles.toml").read_text(encoding="utf-8"))
+
+
+def elegir_region(descripcion: str, argv: list[str] | None = None) -> None:
+    """Lee --region y la deja como región de trabajo para todas las funciones."""
+    global REGION
+    p = argparse.ArgumentParser(description=descripcion)
+    p.add_argument("--region", type=int, default=13, choices=sorted(map(int, regiones())))
+    REGION = p.parse_args(argv).region
+
+
+def prefijo() -> str:
+    return f"r{REGION:02d}"
+
+
+def procesado(nombre: str) -> Path:
+    return SALIDA / f"{prefijo()}_{nombre}"
+
+
+def capa_censal(nombre: str) -> Path:
+    rutas = list(CRUDOS.glob(f"cartografia_censo2024_R{REGION:02d}/*_{nombre}.parquet"))
+    if len(rutas) != 1:
+        raise ErrorControl(f"falta la capa {nombre}; corre antes scripts/descargar_datos.py")
+    return rutas[0]
+
+
 def a_numero(serie: pd.Series) -> pd.Series:
     """Convierte texto del INE a número: '*' (suprimido) y vacío quedan nulos."""
     texto = serie.astype("string").str.strip().replace({"*": pd.NA, "": pd.NA})
@@ -79,6 +111,22 @@ def suma(df: pd.DataFrame, columnas: list[str]) -> pd.Series:
     return df[columnas].sum(axis=1, skipna=False)
 
 
+def personas_colectivas(df: pd.DataFrame) -> pd.Series:
+    """Personas que no viven en hogares: cárceles, residencias, cuarteles, internados.
+
+    El INE las cuenta en la manzana, pero no en el promedio de personas por hogar. Ese
+    promedio viene redondeado a 0,1, así que una diferencia mínima no se considera.
+    """
+    resto = df["n_per"] - df[PERSONAS_HOGAR] * df["n_hog"]
+    return resto.round().where(resto > 0.06 * df["n_hog"], 0).where(df["n_hog"] > 0)
+
+
+def es_colectiva(df: pd.DataFrame) -> pd.Series:
+    """Los datos por persona describen en buena parte a un recinto, no a los hogares."""
+    fuera = personas_colectivas(df)
+    return ((fuera >= 5) & (fuera > MAX_COLECTIVO * df["n_per"])).fillna(False).astype(bool)
+
+
 def agregar_porcentajes(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     for nombre, (num, den) in PORCENTAJES.items():
@@ -88,16 +136,13 @@ def agregar_porcentajes(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def leer_capa(nombre: str, tipo: str) -> gpd.GeoDataFrame:
-    rutas = list(CRUDOS.glob(f"cartografia_censo2024_R{REGION}/*_{nombre}.parquet"))
-    if len(rutas) != 1:
-        raise ErrorControl(f"falta la capa {nombre}; corre antes scripts/descargar_datos.py")
     columnas = [
         "MANZENT", "CUT", "COMUNA", "ID_DISTRITO", "LOCALIDAD", "ENTIDAD", "CATEGORIA",
-        "MZ_BASE_CENSO", "prom_escolaridad18", *CONTEOS, "SHAPE",
+        "MZ_BASE_CENSO", "prom_escolaridad18", PERSONAS_HOGAR, *CONTEOS, "SHAPE",
     ]
     if tipo == "manzana":
         columnas.append("ID_ZONA")
-    g = gpd.read_parquet(rutas[0], columns=columnas).rename_geometry("geometry")
+    g = gpd.read_parquet(capa_censal(nombre), columns=columnas).rename_geometry("geometry")
     g["tipo"] = tipo
     return g
 
@@ -117,7 +162,7 @@ def leer_unidades() -> gpd.GeoDataFrame:
         raise ErrorControl("hay identificadores vacíos o repetidos")
 
     # Manzanas dibujadas que no están en la base censal: traen ceros, pero no son datos.
-    medidas = [*CONTEOS, "escolaridad_18"]
+    medidas = [*CONTEOS, "escolaridad_18", PERSONAS_HOGAR]
     g[medidas] = g[medidas].astype("Float64")
     g["con_datos"] = g["mz_base_censo"].eq(1)
     g.loc[~g["con_datos"], medidas] = pd.NA
@@ -131,11 +176,8 @@ def leer_zonas() -> gpd.GeoDataFrame:
     """Zonas censales urbanas y aldeas, con los totales que publica el INE para cada una."""
     capas = []
     for nombre, tipo, codigo in (("Zonal", "zona", "ID_ZONA"), ("Aldeas", "aldea", "ID_ENTIDAD")):
-        rutas = list(CRUDOS.glob(f"cartografia_censo2024_R{REGION}/*_{nombre}.parquet"))
-        if len(rutas) != 1:
-            raise ErrorControl(f"falta la capa {nombre}; corre antes scripts/descargar_datos.py")
         columnas = [codigo, "CUT", "COMUNA", "ENTIDAD", "prom_escolaridad18", *CONTEOS, "SHAPE"]
-        g = gpd.read_parquet(rutas[0], columns=columnas).rename_geometry("geometry")
+        g = gpd.read_parquet(capa_censal(nombre), columns=columnas).rename_geometry("geometry")
         g["tipo"] = tipo
         g["id"] = g.pop(codigo).astype("Int64").astype("string")
         capas.append(g)
@@ -227,7 +269,8 @@ def resumir_comunas(t: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> int:
-    oficial = tomllib.loads((RAIZ / "controles.toml").read_text(encoding="utf-8"))[str(REGION)]
+    elegir_region("Limpia el Censo 2024 de una región.")
+    oficial = regiones()[str(REGION)]
     try:
         g, zonas, t = leer_unidades(), leer_zonas(), leer_tabla()
         informe = controlar(g, t, oficial)
@@ -245,19 +288,22 @@ def main() -> int:
     g["densidad_hab_ha"] = (g["n_per"] / hectareas).round(1)
     g["escolaridad_18"] = g["escolaridad_18"].where(g["n_per"] > 0)
     g["pocos_hogares"] = g["con_datos"] & (g["n_hog"] < POCOS_HOGARES).fillna(False)
+    g["personas_colectivas"] = personas_colectivas(g)
+    g["recinto_colectivo"] = es_colectiva(g)
     g = g[[
-        *IDENTIFICADORES, "con_datos", "pocos_hogares", *TOTALES, "hectareas",
+        *IDENTIFICADORES, "con_datos", "pocos_hogares", "personas_colectivas",
+        "recinto_colectivo", *TOTALES, "hectareas",
         "densidad_hab_ha", "escolaridad_18", *PORCENTAJES, "geometry",
     ]].to_crs(4326)
 
     SALIDA.mkdir(parents=True, exist_ok=True)
-    g.to_parquet(SALIDA / "rm_unidades.parquet", compression="zstd")
+    g.to_parquet(procesado("unidades.parquet"), compression="zstd")
     zonas[[
         "id", "tipo", "cut", "comuna", "entidad", "n_per", "n_hog", "escolaridad_18",
         *PORCENTAJES, "geometry",
-    ]].to_crs(4326).to_parquet(SALIDA / "rm_zonas.parquet", compression="zstd")
-    comunas.to_csv(SALIDA / "rm_comunas.csv", encoding="utf-8-sig")
-    (SALIDA / "rm_control.json").write_text(
+    ]].to_crs(4326).to_parquet(procesado("zonas.parquet"), compression="zstd")
+    comunas.to_csv(procesado("comunas.csv"), encoding="utf-8-sig")
+    procesado("control.json").write_text(
         json.dumps(informe, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 

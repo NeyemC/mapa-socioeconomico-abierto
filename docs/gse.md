@@ -33,18 +33,29 @@ Error medio en conglomerados de la RM no vistos, promedio de ABC1 y de D y E:
 
 ## Validación
 
-Los resultados de cada corrida están en [`modelo/validacion.json`](../modelo/validacion.json). Cada comuna se predijo sin usar su propia muestra. En las 27 comunas con 200 hogares encuestados o más:
+Los resultados de cada corrida están en [`modelo/`](../modelo/). En la Región Metropolitana, cada comuna se predijo sin usar su propia muestra. En las 27 comunas con 200 hogares encuestados o más:
 
 | | ABC1 | D y E |
 |---|---:|---:|
-| Error medio (puntos) | 3,5 | 3,2 |
+| Error medio (puntos) | 3,5 | 3,3 |
 | Correlación | 0,98 | 0,94 |
 
 Cerca de 2 puntos de ese error se deben a que Casen encuesta pocos hogares por comuna. El Ministerio no recomienda estimaciones comunales con Casen: aquí se usan solo como contraste.
 
+### Tarapacá
+
+Solo Iquique y Alto Hospicio tienen 200 hogares encuestados o más, y juntas son el 92 % de los hogares. Como el total regional se ajusta a Casen, es casi seguro que esas dos comunas calcen, y la prueba comunal dice poco. Por eso se hizo otra más exigente: predecir la región sin usar ninguno de sus hogares ni ajustar el total.
+
+| | Modelo | Casen |
+|---|---:|---:|
+| ABC1 | 18,8 % | 20,0 % |
+| D y E | 31,5 % | 30,5 % |
+
+En la Región Metropolitana, la misma prueba da 30,1 % de ABC1 contra 31,5 %, y 25,0 % de D y E contra 23,5 %. En las otras cinco comunas de Tarapacá, Casen encuestó entre 25 y 96 hogares, así que su estimación casi no se puede comprobar.
+
 ## Margen de error
 
-Suma el azar de tener pocos hogares, el parecido entre vecinos que el modelo no explica y la incertidumbre de la muestra de Casen (100 réplicas). Margen típico en ABC1, al 90 %:
+Suma el azar de tener pocos hogares, el parecido entre vecinos que el modelo no explica y la incertidumbre de la muestra de Casen (100 réplicas). Margen típico en ABC1 en la Región Metropolitana, al 90 %:
 
 | Hogares en la manzana | Puntos |
 |---|---:|
@@ -54,11 +65,14 @@ Suma el azar de tener pocos hogares, el parecido entre vecinos que el modelo no 
 | 40 a 99 | ± 9 |
 | 100 o más | ± 7 |
 
+En Tarapacá va de ± 7 a ± 13. Es menor en las manzanas chicas porque hay menos ABC1, no porque la estimación sea mejor.
+
 En grupos de Casen de 3 a 20 hogares, el valor observado cayó dentro del margen al menos el 94 % de las veces.
 
 ## Límites
 
 - **No se puede comprobar una manzana en particular.** Lo validado es el método, con grupos de hogares de tamaño parecido y con comunas.
+- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 215 en la Región Metropolitana y 13 en Tarapacá. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
 - **El margen es aproximado.** No incluye posibles errores de la regla de clasificación.
 - **Los extremos se suavizan.** En las comunas con menos ABC1, el modelo tiende a estimar unos puntos de más.
 - **El grupo más probable simplifica demasiado.** Cerca del 60 % de las manzanas queda en C3, y E y C1b casi no aparecen. Conviene leer el reparto completo.

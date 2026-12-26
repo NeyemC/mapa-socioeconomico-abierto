@@ -1,6 +1,6 @@
 # Mapa socioeconómico abierto
 
-Grupos socioeconómicos (GSE AIM) estimados para cada manzana de la Región Metropolitana de Santiago, con datos públicos, código abierto y su margen de error.
+Grupos socioeconómicos (GSE AIM) estimados para cada manzana de las regiones Metropolitana y de Tarapacá, con datos públicos, código abierto y su margen de error.
 
 Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar, probar los modelos y documentar.
 
@@ -15,7 +15,8 @@ Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de
 - **Tres capas estimadas:** hogares ABC1, hogares D y E, y grupo más probable.
 - **Seis indicadores del Censo 2024, sin modelo:** escolaridad, educación terciaria, directivos y profesionales, internet fija, hacinamiento y arriendo.
 - **Una ficha por lugar,** con los siete grupos (E, D, C3, C2, C1b, C1a y AB), el margen de error y la comparación con la comuna y la región.
-- **Búsqueda por código INE** de manzana, entidad rural, zona o aldea, y una tabla de las 52 comunas.
+- **Búsqueda por código INE** de manzana, entidad rural, zona o aldea, y una tabla por comuna.
+- **Dos regiones,** con los mismos colores para que se puedan comparar.
 
 De lejos se ven zonas censales y, al acercarse, manzanas.
 
@@ -25,19 +26,26 @@ Casen tiene ingresos, pero encuesta pocos hogares. El Censo cubre casi todos los
 
 1. **Clasificar.** Cada hogar de Casen 2024 recibe su grupo con la matriz GSE AIM 2023, que cruza educación, ocupación e ingreso.
 2. **Aprender.** Una regresión logística multinomial aprende cómo se relaciona cada grupo con 17 variables que también están en el Censo.
-3. **Aplicar.** El modelo estima los siete grupos en 52.295 manzanas y entidades rurales, que reúnen el 98,4 % de los hogares de la región.
+3. **Aplicar.** El modelo estima los siete grupos en cada manzana y entidad rural: 52.080 en la Región Metropolitana (98,0 % de sus hogares) y 3.106 en Tarapacá (96,2 %).
 4. **Ajustar y validar.** El total regional se ajusta a Casen. Las comunas no se ajustan: sirven para comprobar el resultado.
 
 ### Qué tan bien estima
 
-En las 27 comunas con 200 hogares encuestados o más, y sin usar los datos de la comuna que se predice:
+En las 27 comunas de la Región Metropolitana con 200 hogares encuestados o más, y sin usar los datos de la comuna que se predice:
 
 | | ABC1 | D y E |
 |---|---:|---:|
-| Error medio | 3,5 puntos | 3,2 puntos |
+| Error medio | 3,5 puntos | 3,3 puntos |
 | Correlación con Casen | 0,98 | 0,94 |
 
-El margen típico en ABC1 va de ± 7 puntos en manzanas de 100 hogares o más a ± 20 en las de menos de 10. Ninguna fuente pública permite comprobar una manzana en particular.
+En Tarapacá solo Iquique y Alto Hospicio tienen muestra suficiente, así que la prueba fue otra: el modelo no vio ningún hogar de la región ni se ajustó a su total.
+
+| Tarapacá | Modelo | Casen |
+|---|---:|---:|
+| ABC1 | 18,8 % | 20,0 % |
+| D y E | 31,5 % | 30,5 % |
+
+El margen típico en ABC1 en la Región Metropolitana va de ± 7 puntos en manzanas de 100 hogares o más a ± 20 en las de menos de 10. Ninguna fuente pública permite comprobar una manzana en particular.
 
 El método completo, las alternativas probadas y los límites están en [`docs/gse.md`](docs/gse.md).
 
@@ -57,7 +65,7 @@ Abre <http://localhost:8000>. No funciona abriendo `index.html` con doble clic.
 
 ### Reproducir todo desde las fuentes
 
-Necesitas Python 3.11 o superior, unos 183 MB de descarga y un equipo con más de 8 GB de memoria: el paso 3 ocupa unos 6 GB al leer Casen. Los otros pasos usan menos de 1 GB.
+Necesitas Python 3.11 o superior, unos 191 MB de descarga y un equipo con más de 8 GB de memoria: el paso 3 ocupa unos 6 GB al leer Casen. Los otros pasos usan menos de 1 GB.
 
 ```bash
 python3 -m venv .venv
@@ -69,6 +77,8 @@ python3 scripts/limpiar_censo.py     # 2. ordena el Censo y lo cuadra con el INE
 python3 scripts/estimar_gse.py       # 3. estima los grupos socioeconómicos
 python3 scripts/generar_mapa.py      # 4. actualiza los datos del sitio
 ```
+
+Los pasos 2 a 4 trabajan con la Región Metropolitana. Para Tarapacá, repítelos con `--region 1`.
 
 En Windows, usa `python` en vez de `python3`. En Ubuntu, si falla el primer comando, instala `python3-venv`.
 
@@ -84,21 +94,23 @@ El paso 2 se detiene si los totales no coinciden con los que publica el INE. `de
 | `docs/` | [Datos y variables](docs/datos.md), [método y límites](docs/gse.md) y [licencias](docs/licencias.md) |
 | `tests/` | Pruebas automáticas, con datos inventados |
 | `fuentes.toml` | Enlaces oficiales de descarga |
-| `controles.toml` | Totales oficiales para la cuadratura |
+| `controles.toml` | Regiones disponibles y totales oficiales para la cuadratura |
 
 Las bases originales quedan en `data/`, que no se sube al repositorio.
 
 ## Límites principales
 
 - **Los extremos se suavizan.** En las comunas con menos ABC1, el modelo tiende a estimar unos puntos de más.
+- **Los recintos colectivos quedan fuera.** Donde más de un 20 % de las personas no vive en hogares (cárceles, residencias, cuarteles), no se estima.
 - **Las diferencias pequeñas son empates.** Muchas manzanas tienen menos de 30 hogares, así que conviene mirar el margen.
 - **El grupo más probable simplifica demasiado.** Cerca del 60 % de las manzanas queda en C3, aunque casi siempre hay varios grupos mezclados.
+- **Las comunas chicas casi no se pueden comprobar.** En Camiña, Casen encuestó 25 hogares.
 - **Casen no está diseñada para representar comunas.** El Ministerio no recomienda estimaciones a ese nivel; aquí se usan solo como contraste.
 
 ## Lo que viene
 
 - Lograr que alguien externo reproduzca los resultados.
-- Probar el método en una región muy distinta, antes de pensar en todo el país.
+- Sumar más regiones, hasta cubrir todo el país.
 
 ¿Encontraste un barrio que no calza o un error? [Abre un issue](https://github.com/NeyemC/mapa-socioeconomico-abierto/issues) con el código INE de la manzana.
 

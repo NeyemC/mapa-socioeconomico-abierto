@@ -1,11 +1,26 @@
-# Totales oficiales usados para cuadrar la limpieza.
+# Regiones disponibles: totales oficiales para cuadrar la limpieza y vista inicial del mapa.
+# "corto" es el nombre que muestra el sitio; "vista", [[oeste, sur], [este, norte]] de la ciudad.
 # Personas: INE, presentación de resultados de la Región Metropolitana (marzo de 2025).
 #   https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/13_PRESENTACION-R_REGIONAL-RM.pdf
 # Hogares y viviendas: INE, tabulado V1, cuadros 1, 3 y 5 (27 de marzo de 2025).
 #   https://censo2024.ine.gob.cl/wp-content/uploads/2025/03/V1_Viviendas-y-hogares-censados.xlsx
+# Personas de Tarapacá: mismo dato en el reporte de la Biblioteca del Congreso, que cita al INE.
+#   https://www.bcn.cl/siit/reportesdistritales/reporte_final.html?anno=2026&distrito=2
+
+[1]
+nombre = "Región de Tarapacá"
+corto = "Región de Tarapacá"
+vista = [[-70.18, -20.33], [-70.04, -20.19]]
+comunas = 7
+n_per = 369806
+n_hog = 121511
+n_vp = 143175
+n_vp_ocupada = 122072
 
 [13]
 nombre = "Región Metropolitana de Santiago"
+corto = "Región Metropolitana"
+vista = [[-70.86, -33.66], [-70.48, -33.32]]
 comunas = 52
 n_per = 7400741
 n_hog = 2599621

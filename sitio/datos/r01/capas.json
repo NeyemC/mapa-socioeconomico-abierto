@@ -1,25 +1,60 @@
 {
+  "region": 1,
+  "nombre": "Región de Tarapacá",
+  "limites": [
+    [
+      -70.287,
+      -21.631
+    ],
+    [
+      -68.405,
+      -18.937
+    ]
+  ],
+  "vista": [
+    [
+      -70.18,
+      -20.33
+    ],
+    [
+      -70.04,
+      -20.19
+    ]
+  ],
+  "mediana_hogares": 24,
+  "pct_sin_manzana": 3.0,
+  "comunas_comparadas": 2,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 18.8,
+      "casen": 20.0
+    },
+    "de": {
+      "modelo": 31.5,
+      "casen": 30.5
+    }
+  },
   "zoom_manzanas": 12,
-  "hogares_region": 2599621,
+  "hogares_region": 121511,
   "errores": {
-    "abc": 3.5,
-    "de": 3.2
+    "abc": 0.5,
+    "de": 0.1
   },
   "margenes": {
-    "1-9": 20,
-    "10-19": 16,
-    "20-39": 11,
+    "1-9": 13,
+    "10-19": 11,
+    "20-39": 10,
     "40-99": 9,
     "100+": 7
   },
   "grupos_region": [
-    3.7,
-    19.8,
-    27.6,
-    17.3,
-    10.7,
-    15.8,
-    5.1
+    4.9,
+    25.6,
+    32.0,
+    17.4,
+    10.1,
+    8.7,
+    1.2
   ],
   "capas": {
     "esc": {
@@ -31,7 +66,7 @@
         14.0,
         15.5
       ],
-      "region": 12.7
+      "region": 12.2
     },
     "ter": {
       "columna": "pct_terciaria",
@@ -42,7 +77,7 @@
         45.0,
         65.0
       ],
-      "region": 34.2
+      "region": 25.1
     },
     "pro": {
       "columna": "pct_directivos_profesionales",
@@ -53,7 +88,7 @@
         30.0,
         55.0
       ],
-      "region": 27.7
+      "region": 18.1
     },
     "int": {
       "columna": "pct_internet_fija",
@@ -64,7 +99,7 @@
         85.0,
         90.0
       ],
-      "region": 75.1
+      "region": 67.5
     },
     "hac": {
       "columna": "pct_hacinamiento",
@@ -75,7 +110,7 @@
         7.0,
         11.0
       ],
-      "region": 5.9
+      "region": 8.5
     },
     "arr": {
       "columna": "pct_arriendo",
@@ -86,7 +121,7 @@
         40.0,
         55.0
       ],
-      "region": 33.1
+      "region": 35.2
     },
     "abc": {
       "columna": "abc1",
@@ -97,7 +132,7 @@
         35.0,
         70.0
       ],
-      "region": 31.6
+      "region": 20.0
     },
     "de": {
       "columna": "de",
@@ -108,7 +143,7 @@
         30.0,
         45.0
       ],
-      "region": 23.5
+      "region": 30.5
     }
   }
 }

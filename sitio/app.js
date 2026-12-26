@@ -26,8 +26,6 @@ const CALLES = {
     { id: "calles-mayores", desde: 10.5, tam: 12.5, clases: ["motorway", "trunk", "primary"] },
   ],
 };
-const RM = [[-71.72, -34.3], [-69.76, -32.92]];
-const URBANO = [[-70.86, -33.66], [-70.48, -33.32]];
 
 const $ = (s) => document.querySelector(s);
 const nf = new Intl.NumberFormat("es-CL");
@@ -45,16 +43,16 @@ const avisar = (texto, error = false) => {
   $("#nivel").classList.toggle("error", error);
 };
 
-const pedida = new URLSearchParams(location.search).get("capa");
+const params = new URLSearchParams(location.search), pedida = params.get("capa");
 let capa = pedida in CAPAS ? pedida : "abc";
-let meta, comunas, porCut, mapa, elegida = null, sobre = null;
+let regiones, datos, meta, comunas, porCut, mapa, elegida = null, sobre = null;
 
 /* Lee trozos del archivo si el servidor lo permite; si no (por ejemplo,
    python -m http.server), lo baja completo una sola vez.
    GitHub Pages puede responder con el archivo entero mientras no lo tiene en caché:
    como anuncia "Accept-Ranges", se reintenta antes de resignarse a bajarlo todo. */
 async function abrirTeselas(protocolo, nombre) {
-  const url = new URL(`datos/${nombre}.pmtiles`, document.baseURI).href;
+  const url = new URL(`${datos}/${nombre}.pmtiles`, document.baseURI).href;
   for (let intento = 1; ; intento++) {
     const control = new AbortController();
     const r = await fetch(url, { headers: { Range: "bytes=0-0" }, signal: control.signal });
@@ -118,10 +116,22 @@ function cambiarCapa(k) {
   if (elegida) pintarFicha(elegida);
 }
 
+/* Cada región tiene su carpeta de datos; cambiar de región recarga la página. */
+const carpeta = (region) => `datos/r${String(region).padStart(2, "0")}`;
+function irARegion(region, codigo) {
+  const u = new URL(location.pathname, location.href);
+  u.searchParams.set("region", region);
+  u.searchParams.set("capa", capa);
+  if (codigo) u.searchParams.set("codigo", codigo);
+  location.assign(u);
+}
+
 /* Código INE de manzana: comuna (5), distrito (2), área (1), zona o localidad (3), manzana o entidad (3).
-   El de zona no lleva área: comuna (5), distrito (2), zona (3). */
+   El de zona no lleva área: comuna (5), distrito (2), zona (3).
+   En las regiones 1 a 9 la comuna tiene 4 dígitos, porque el INE omite el cero inicial. */
 function identificar(p) {
-  const n = (a, b) => Number(p.id.slice(a, b)), comuna = porCut.get(p.cut).comuna;
+  const id = p.id.padStart(p.t === "zona" ? 10 : 14, "0");
+  const n = (a, b) => Number(id.slice(a, b)), comuna = porCut.get(p.cut).comuna;
   if (p.t === "entidad_rural") return { nombre: p.nom, lugar: `${comuna}, entidad rural` };
   if (p.t === "aldea") return { nombre: `Aldea ${p.nom}`, lugar: comuna };
   if (p.t === "zona") return { nombre: `Zona ${n(7, 10)}`, lugar: `${comuna}, distrito ${n(5, 7)}` };
@@ -136,7 +146,7 @@ function bloqueGse(p, c) {
   const caja = crear("section", null, "gse"), d = leerGse(p);
   caja.append(crear("h3", "Grupos socioeconómicos (estimado)"));
   if (!d) {
-    caja.append(crear("p", "Sin estimación: faltan datos del Censo.", "ayuda"));
+    caja.append(crear("p", p.col ? "Sin estimación, porque los datos del Censo describen en buena parte al recinto y no a los hogares." : "Sin estimación: faltan datos del Censo.", "ayuda"));
     return caja;
   }
   const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), enc = crear("tr"), max = Math.max(...d.slice(0, 7));
@@ -183,6 +193,7 @@ function pintarFicha({ p, punto }) {
   if (p.hog == null) {
     ficha.append(crear("p", "No hay hogares registrados aquí. Puede ser un parque, comercio, industria o un terreno que no está en la base censal.", "aviso"));
   } else {
+    if (p.col) ficha.append(crear("p", `Unas ${nf.format(p.col)} de estas personas no viven en hogares: están en un recinto colectivo, como una residencia, un cuartel o una cárcel, o en situación de calle.`, "aviso"));
     if (p.poc === 1) ficha.append(crear("p", "Tiene menos de 10 hogares: un solo hogar cambia mucho los porcentajes.", "aviso"));
     ficha.append(bloqueGse(p, c), crear("h3", "Datos del Censo"));
     const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), fila = crear("tr");
@@ -219,7 +230,7 @@ function elegir(nueva) {
 
 function irAComuna(cut) {
   const f = comunas.features.find((x) => x.properties.cut === cut);
-  if (!f) return mapa.fitBounds(RM, { padding: 20 });
+  if (!f) return mapa.fitBounds(meta.limites, { padding: 20 });
   const b = new maplibregl.LngLatBounds();
   for (const [x, y] of f.geometry.coordinates.flat(f.geometry.type === "Polygon" ? 1 : 2)) b.extend([x, y]);
   mapa.fitBounds(b, { padding: 30 });
@@ -228,10 +239,16 @@ function irAComuna(cut) {
 /* Busca una manzana, entidad, zona o aldea por su código y la deja elegida. */
 let codigos;
 async function buscarCodigo(texto) {
-  const id = texto.replace(/[\s.·-]/g, "");
+  const id = texto.replace(/[\s.·-]/g, "").replace(/^0+(?=\d)/, "");
   if (!/^\d+$/.test(id)) throw new Error("Escribe solo los números del código.");
-  if (!porCut.has(Number(id.slice(0, 5)))) throw new Error("Los primeros cinco dígitos no corresponden a una comuna de la RM.");
-  codigos ??= fetch("datos/codigos.json").then((r) => (r.ok ? r.json() : Promise.reject()));
+  // Aldea, zona o manzana: 6, 9 o 13 dígitos si la comuna usa 4, y uno más si usa 5.
+  const largo = [6, 9, 13].includes(id.length) ? 4 : 5, comuna = Number(id.slice(0, largo));
+  if (!porCut.has(comuna)) {
+    const otra = regiones.find((r) => r.region === Math.floor(comuna / 1000));
+    if (otra && otra.region !== meta.region) return irARegion(otra.region, id);
+    throw new Error(`Los primeros ${largo} dígitos no corresponden a una comuna de las regiones disponibles.`);
+  }
+  codigos ??= fetch(`${datos}/codigos.json`).then((r) => (r.ok ? r.json() : Promise.reject()));
   let todos;
   try {
     todos = await codigos;
@@ -239,8 +256,8 @@ async function buscarCodigo(texto) {
     codigos = undefined;
     throw new Error("No se pudo cargar el buscador. Intenta de nuevo.");
   }
-  const lugar = todos[id.slice(0, 5)]?.[id.slice(5)];
-  if (!lugar) throw new Error("No encontré ese código. El de una manzana o entidad rural tiene 14 dígitos y el de una zona, 10.");
+  const lugar = todos[comuna]?.[id.slice(largo)];
+  if (!lugar) throw new Error("No encontré ese código. El de una manzana o entidad rural tiene 14 dígitos y el de una zona, 10 (uno menos en las regiones 1 a 9).");
   const [lng, lat, zoom] = lugar, capaMapa = zoom >= meta.zoom_manzanas ? "manzanas" : "zonas";
   mapa.jumpTo({ center: [lng, lat], zoom });
   await new Promise((ok) => mapa.once("idle", ok));
@@ -291,7 +308,7 @@ function armarTabla() {
   const pintar = () => {
     const filas = [...porCut.values()].sort((a, b) =>
       (orden === "comuna" ? a.comuna.localeCompare(b.comuna, "es") : a[orden] - b[orden]) * (desc ? -1 : 1));
-    const region = { comuna: "Región Metropolitana", hog: meta.hogares_region };
+    const region = { comuna: meta.nombre, hog: meta.hogares_region };
     for (const k of cols.slice(2)) region[k] = meta.capas[k].region;
     cuerpo.replaceChildren(fila(region, true), ...filas.map((d) => fila(d)));
     [...cabeza.children].forEach((th, i) => {
@@ -360,14 +377,34 @@ function armarEtiquetas() {
   acomodar();
 }
 
+/* Textos que dependen de la región. */
+function escribirTextos() {
+  document.title = `Mapa socioeconómico abierto: ${meta.nombre}`;
+  $("#mapa").setAttribute("aria-label", `Mapa de la ${meta.nombre}`);
+  $("#titulo-region").textContent = `${meta.nombre}, Censo y Casen 2024`;
+  $("#codigo").placeholder = meta.region === 13 ? "13118041004034" : `Ej.: ${[...porCut.keys()].sort()[0]}…`;
+  const n = meta.comunas_comparadas, s = meta.sin_ver_la_region;
+  const errores = `${nf1.format(meta.errores.abc)} puntos en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
+  $("#validacion").textContent = n >= 5
+    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}.`
+    : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.`;
+  $("#mar-min").textContent = meta.margenes["100+"];
+  $("#mar-max").textContent = meta.margenes["1-9"];
+  $("#mediana").textContent = meta.mediana_hogares;
+  $("#sin-manzana").textContent = nf1.format(meta.pct_sin_manzana);
+}
+
 async function iniciar() {
   const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u}: ${r.status}`))));
   avisar("Cargando el mapa");
   const protocolo = new pmtiles.Protocol();
   maplibregl.addProtocol("pmtiles", protocolo.tile);
   let zonas, manzanas;
+  regiones = await json("datos/regiones.json");
+  const region = (regiones.find((r) => r.region === Number(params.get("region"))) ?? regiones.find((r) => r.region === 13)).region;
+  datos = carpeta(region);
   [meta, comunas, zonas, manzanas] = await Promise.all([
-    json("datos/capas.json"), json("datos/comunas.geojson"),
+    json(`${datos}/capas.json`), json(`${datos}/comunas.geojson`),
     abrirTeselas(protocolo, "zonas"), abrirTeselas(protocolo, "manzanas"),
   ]);
   porCut = new Map(comunas.features.map((f) => [f.properties.cut, f.properties]));
@@ -381,10 +418,9 @@ async function iniciar() {
   }
   for (const c of [...porCut.values()].sort((a, b) => a.comuna.localeCompare(b.comuna, "es"))) $("#comuna").append(new Option(c.comuna, c.cut));
   $("#comuna").onchange = (e) => irAComuna(Number(e.target.value));
-  $("#err-abc").textContent = nf1.format(meta.errores.abc);
-  $("#err-de").textContent = nf1.format(meta.errores.de);
-  $("#mar-min").textContent = meta.margenes["100+"];
-  $("#mar-max").textContent = meta.margenes["1-9"];
+  $("#region").append(...regiones.map((r) => new Option(r.nombre, r.region, false, r.region === region)));
+  $("#region").onchange = (e) => irARegion(e.target.value);
+  escribirTextos();
   $("#ver-acerca").onclick = () => $("#acerca").showModal();
   pintarLeyenda();
   armarTabla();
@@ -395,9 +431,9 @@ async function iniciar() {
   mapa = new maplibregl.Map({
     container: "mapa",
     hash: "m",
-    bounds: URBANO,
+    bounds: meta.vista,
     minZoom: 7, maxZoom: 18,
-    maxBounds: [[-73.2, -35.3], [-68.2, -32]],
+    maxBounds: [[meta.limites[0][0] - 1.5, meta.limites[0][1] - 1], [meta.limites[1][0] + 1.5, meta.limites[1][1] + 1]],
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     attributionControl: false,
     style: {
@@ -410,6 +446,8 @@ async function iniciar() {
       },
       layers: [
         { id: "fondo", type: "background", paint: { "background-color": "#e4e8e6" } },
+        // Lo que el INE no asigna a ninguna entidad se ve como "Sin dato".
+        { id: "comunas-fondo", type: "fill", source: "comunas", maxzoom: meta.zoom_manzanas, paint: { "fill-color": "#ffffff", "fill-antialias": false } },
         { ...relleno("zonas"), maxzoom: meta.zoom_manzanas },
         borde("zonas", "borde", { "line-color": "#ffffff", "line-width": 0.4, "line-opacity": 0.6 }, { maxzoom: meta.zoom_manzanas }),
         { ...relleno("manzanas"), minzoom: meta.zoom_manzanas },
@@ -443,6 +481,13 @@ async function iniciar() {
   armarCalles();
   armarEtiquetas();
   armarBuscador();
+  if (params.get("codigo")) {
+    $("#codigo").value = params.get("codigo");
+    const u = new URL(location.href);
+    u.searchParams.delete("codigo");
+    history.replaceState(history.state, "", u);
+    $("#buscar").requestSubmit();
+  }
 
   const globo = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
   const activas = () => [mapa.getZoom() >= meta.zoom_manzanas ? "manzanas" : "zonas"];

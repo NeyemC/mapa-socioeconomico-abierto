@@ -1,0 +1,149 @@
+{
+  "region": 13,
+  "nombre": "Región Metropolitana",
+  "limites": [
+    [
+      -71.715,
+      -34.291
+    ],
+    [
+      -69.77,
+      -32.922
+    ]
+  ],
+  "vista": [
+    [
+      -70.86,
+      -33.66
+    ],
+    [
+      -70.48,
+      -33.32
+    ]
+  ],
+  "mediana_hogares": 27,
+  "pct_sin_manzana": 1.5,
+  "comunas_comparadas": 27,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 30.1,
+      "casen": 31.5
+    },
+    "de": {
+      "modelo": 25.0,
+      "casen": 23.5
+    }
+  },
+  "zoom_manzanas": 12,
+  "hogares_region": 2599621,
+  "errores": {
+    "abc": 3.5,
+    "de": 3.3
+  },
+  "margenes": {
+    "1-9": 20,
+    "10-19": 16,
+    "20-39": 11,
+    "40-99": 9,
+    "100+": 7
+  },
+  "grupos_region": [
+    3.7,
+    19.8,
+    27.6,
+    17.3,
+    10.7,
+    15.8,
+    5.1
+  ],
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 12.7
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 34.2
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 27.7
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 75.1
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 5.9
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 33.1
+    },
+    "abc": {
+      "columna": "abc1",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        35.0,
+        70.0
+      ],
+      "region": 31.6
+    },
+    "de": {
+      "columna": "de",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        45.0
+      ],
+      "region": 23.5
+    }
+  }
+}

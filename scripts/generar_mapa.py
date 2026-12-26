@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Convierte los datos limpios en los archivos que usa el sitio (carpeta sitio/datos).
+"""Convierte los datos limpios en los archivos que usa el sitio (carpeta sitio/datos/rNN).
 
 Uso:
-    python3 scripts/generar_mapa.py
+    python3 scripts/generar_mapa.py              # Región Metropolitana
+    python3 scripts/generar_mapa.py --region 1   # otra región (Tarapacá)
 
 Escribe:
     zonas.pmtiles      vista lejana: zonas censales, aldeas y entidades rurales
@@ -10,6 +11,7 @@ Escribe:
     comunas.geojson    límites y promedios comunales
     capas.json         cortes de color y promedio regional
     codigos.json       ubicación de cada código INE, para el buscador
+y en sitio/datos, regiones.json con las regiones disponibles.
 """
 from __future__ import annotations
 
@@ -23,10 +25,12 @@ import pandas as pd
 import pyogrio
 import shapely
 
+import limpiar_censo as l
+
 RAIZ = Path(__file__).resolve().parent.parent
-LIMPIOS = RAIZ / "data" / "processed"
-CRUDOS = RAIZ / "data" / "raw" / "censo"
-SALIDA = RAIZ / "sitio" / "datos"
+SITIO = RAIZ / "sitio" / "datos"
+SALIDA = SITIO / "r13"  # se cambia con --region
+REFERENCIA = SITIO / "r13" / "capas.json"
 ZOOM_MANZANAS = 12
 ZOOM_MAXIMO = 13  # más cerca se amplía la misma tesela, con precisión de cerca de 1 m
 CLASES = 6
@@ -99,6 +103,8 @@ def preparar(g: gpd.GeoDataFrame, gse: pd.DataFrame) -> gpd.GeoDataFrame:
         "per": g["n_per"].astype("Int32"),
         "poc": (con & (g["n_hog"] < 10).fillna(False)).astype("int32"),
     }
+    if "recinto_colectivo" in g:  # personas fuera de hogares, si impiden estimar
+        datos["col"] = g["personas_colectivas"].where(g["recinto_colectivo"].eq(True)).astype("Int32")
     for corto, (columna, _) in CAPAS.items():
         datos[corto] = g[columna].where(con).astype("float64")
     e = gse.reindex(g["id"].astype(str)).set_axis(g.index)
@@ -140,22 +146,21 @@ def escribir_codigos(unidades: gpd.GeoDataFrame, lejana: gpd.GeoDataFrame) -> No
     datos: dict[str, dict] = {}
     for g, minimo, maximo in ((unidades, ZOOM_MANZANAS, 16), (zonas, 9, ZOOM_MANZANAS - 0.1)):
         p, z = g.geometry.representative_point(), zoom_para(g.geometry.bounds, minimo, maximo)
-        for i, x, y, k in zip(g["id"], p.x.round(5), p.y.round(5), z):
-            datos.setdefault(i[:5], {})[i[5:]] = [x, y, k]
+        for i, c, x, y, k in zip(g["id"], g["cut"].astype(str), p.x.round(5), p.y.round(5), z):
+            datos.setdefault(c, {})[i.removeprefix(c)] = [x, y, k]
     (SALIDA / "codigos.json").write_text(
         json.dumps(datos, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def escribir_comunas() -> pd.Series:
     limites = gpd.read_parquet(
-        next(CRUDOS.glob("cartografia_censo2024_R13/*_Comunal.parquet")),
-        columns=["CUT", "SHAPE"],
+        l.capa_censal("Comunal"), columns=["CUT", "SHAPE"],
     ).rename_geometry("geometry")
-    valores = pd.read_csv(LIMPIOS / "rm_comunas.csv", index_col="CUT", encoding="utf-8-sig")
-    region = valores.loc[13]
-    gse = pd.read_csv(LIMPIOS / "rm_gse_comunas.csv", index_col="cut").rename(columns={"abc1": "abc"})
+    valores = pd.read_csv(l.procesado("comunas.csv"), index_col="CUT", encoding="utf-8-sig")
+    region = valores.loc[l.REGION]
+    gse = pd.read_csv(l.procesado("gse_comunas.csv"), index_col="cut").rename(columns={"abc1": "abc"})
     valores = valores.join(gse)
-    g = limites.to_crs(32719)
+    g = limites.to_crs(l.CRS_METROS)
     # Simplifica todo junto para que los límites vecinos sigan calzando.
     g["geometry"] = shapely.set_precision(shapely.coverage_simplify(g.geometry.values, 25), 1)
     puntos = g.geometry.representative_point().to_crs(4326)
@@ -171,48 +176,79 @@ def escribir_comunas() -> pd.Series:
     return region
 
 
+def escribir_regiones() -> None:
+    lista = [{"region": int(r), "nombre": d["corto"]} for r, d in l.regiones().items()
+             if (SITIO / f"r{int(r):02d}" / "capas.json").exists()]
+    (SITIO / "regiones.json").write_text(
+        json.dumps(lista, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def main() -> int:
-    if not all((LIMPIOS / f).exists() for f in ("rm_zonas.parquet", "rm_gse.parquet")):
+    global SALIDA
+    l.elegir_region("Genera los archivos del sitio para una región.")
+    SALIDA = SITIO / l.prefijo()
+    oficial = l.regiones()[str(l.REGION)]
+    # Todas las regiones usan los cortes de la RM: un color significa lo mismo en todo el mapa.
+    propios = l.REGION == 13
+    if not propios and not REFERENCIA.exists():
+        print("ERROR: genera antes la RM, que define los cortes de color", file=sys.stderr)
+        return 1
+    if not all(l.procesado(f).exists() for f in ("zonas.parquet", "gse.parquet")):
         print("ERROR: corre antes scripts/limpiar_censo.py y scripts/estimar_gse.py", file=sys.stderr)
         return 1
     SALIDA.mkdir(parents=True, exist_ok=True)
-    unidades = gpd.read_parquet(LIMPIOS / "rm_unidades.parquet")
-    zonas = gpd.read_parquet(LIMPIOS / "rm_zonas.parquet")
+    unidades = gpd.read_parquet(l.procesado("unidades.parquet"))
+    zonas = gpd.read_parquet(l.procesado("zonas.parquet"))
     rurales = unidades[unidades["tipo"] == "entidad_rural"]
     lejana = pd.concat([zonas.assign(con_datos=True), rurales], ignore_index=True)
 
-    gse = pd.read_parquet(LIMPIOS / "rm_gse.parquet")
+    gse = pd.read_parquet(l.procesado("gse.parquet"))
     por_zona = gse[gse["nivel"] == "zona"].set_index("id")
     por_manzana = gse[gse["nivel"] == "manzana"].set_index("id")
-    validacion = json.loads((RAIZ / "modelo" / "validacion.json").read_text(encoding="utf-8"))
-    grupos_rm = validacion["rm"]
+    validacion = json.loads((RAIZ / "modelo" / f"validacion_{l.prefijo()}.json").read_text(encoding="utf-8"))
+    grupos_region = validacion["region"]
     region_gse = {
-        "abc": round(grupos_rm["C1b"] + grupos_rm["C1a"] + grupos_rm["AB"], 1),
-        "de": round(grupos_rm["E"] + grupos_rm["D"], 1),
+        "abc": round(grupos_region["C1b"] + grupos_region["C1a"] + grupos_region["AB"], 1),
+        "de": round(grupos_region["E"] + grupos_region["D"], 1),
     }
 
     region = escribir_comunas()
+    referencia = {} if propios else json.loads(REFERENCIA.read_text(encoding="utf-8"))["capas"]
+
+    def cortes_de(corto: str, df: pd.DataFrame, columna: str, paso: float) -> list[float]:
+        return cortes(df, columna, paso) if propios else referencia[corto]["cortes"]
+
     capas = {
         corto: {
             "columna": columna,
-            "cortes": cortes(unidades, columna, paso),
+            "cortes": cortes_de(corto, unidades, columna, paso),
             "region": float(region[columna]),
         }
         for corto, (columna, paso) in CAPAS.items()
     }
     for corto, (columna, paso) in ESTIMADAS.items():
-        capas[corto] = {"columna": columna, "cortes": cortes(por_manzana, columna, paso),
+        capas[corto] = {"columna": columna, "cortes": cortes_de(corto, por_manzana, columna, paso),
                         "region": region_gse[corto]}
-    meta = {"zoom_manzanas": ZOOM_MANZANAS, "hogares_region": int(region["n_hog"]),
+    control = json.loads(l.procesado("control.json").read_text(encoding="utf-8"))
+    con_hogares = unidades.loc[unidades["n_hog"].fillna(0) > 0, "n_hog"]
+    x0, y0, x1, y1 = (round(float(v), 3) for v in unidades.total_bounds)
+    meta = {"region": l.REGION, "nombre": oficial["corto"],
+            "limites": [[x0, y0], [x1, y1]], "vista": oficial["vista"],
+            "mediana_hogares": int(con_hogares.median()),
+            "pct_sin_manzana": round(100 - control["n_per"]["pct_en_mapa"], 1),
+            "comunas_comparadas": validacion["comunas_comparadas"],
+            "sin_ver_la_region": validacion["sin_ver_la_region"],
+            "zoom_manzanas": ZOOM_MANZANAS, "hogares_region": int(region["n_hog"]),
             "errores": {k: validacion[v]["error_medio"] for k, v in (("abc", "abc1"), ("de", "de"))},
             "margenes": {k: int(v) for k, v in validacion["margen_abc1_por_hogares"].items()},
-            "grupos_region": [grupos_rm[x] for x in GRUPOS], "capas": capas}
+            "grupos_region": [grupos_region[x] for x in GRUPOS], "capas": capas}
     (SALIDA / "capas.json").write_text(
         json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     escribir_codigos(unidades, lejana)
     escribir_teselas(preparar(lejana, por_zona), "zonas", 7, ZOOM_MANZANAS - 1)
     escribir_teselas(preparar(unidades, por_manzana), "manzanas", ZOOM_MANZANAS, ZOOM_MAXIMO)
+    escribir_regiones()
     for ruta in sorted(SALIDA.iterdir()):
         print(f"{ruta.name:20} {ruta.stat().st_size / 1e6:6.2f} MB")
     return 0
