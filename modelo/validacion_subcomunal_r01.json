@@ -1,0 +1,101 @@
+{
+ "comunas": 2,
+ "cuartos": [
+  {
+   "parte": 1,
+   "conglomerados": 90,
+   "hogares": 796,
+   "abc1_modelo": 4.5,
+   "abc1_casen": 3.3,
+   "de_modelo": 48.7,
+   "de_casen": 49.2
+  },
+  {
+   "parte": 2,
+   "conglomerados": 89,
+   "hogares": 705,
+   "abc1_modelo": 9.9,
+   "abc1_casen": 11.1,
+   "de_modelo": 33.8,
+   "de_casen": 32.6
+  },
+  {
+   "parte": 3,
+   "conglomerados": 89,
+   "hogares": 686,
+   "abc1_modelo": 20.9,
+   "abc1_casen": 23.0,
+   "de_modelo": 23.1,
+   "de_casen": 22.8
+  },
+  {
+   "parte": 4,
+   "conglomerados": 89,
+   "hogares": 649,
+   "abc1_modelo": 47.5,
+   "abc1_casen": 52.0,
+   "de_modelo": 11.1,
+   "de_casen": 7.6
+  }
+ ],
+ "tercios_por_comuna": {
+  "1101": [
+   {
+    "parte": 1,
+    "conglomerados": 84,
+    "hogares": 709,
+    "abc1_modelo": 6.0,
+    "abc1_casen": 6.4,
+    "de_modelo": 43.3,
+    "de_casen": 41.8
+   },
+   {
+    "parte": 2,
+    "conglomerados": 84,
+    "hogares": 641,
+    "abc1_modelo": 17.4,
+    "abc1_casen": 19.0,
+    "de_modelo": 23.3,
+    "de_casen": 20.8
+   },
+   {
+    "parte": 3,
+    "conglomerados": 84,
+    "hogares": 583,
+    "abc1_modelo": 54.0,
+    "abc1_casen": 60.6,
+    "de_modelo": 7.3,
+    "de_casen": 4.9
+   }
+  ],
+  "1107": [
+   {
+    "parte": 1,
+    "conglomerados": 35,
+    "hogares": 325,
+    "abc1_modelo": 3.7,
+    "abc1_casen": 1.6,
+    "de_modelo": 52.1,
+    "de_casen": 56.2
+   },
+   {
+    "parte": 2,
+    "conglomerados": 35,
+    "hogares": 297,
+    "abc1_modelo": 7.3,
+    "abc1_casen": 6.5,
+    "de_modelo": 40.5,
+    "de_casen": 42.4
+   },
+   {
+    "parte": 3,
+    "conglomerados": 35,
+    "hogares": 281,
+    "abc1_modelo": 19.6,
+    "abc1_casen": 19.8,
+    "de_modelo": 23.9,
+    "de_casen": 21.2
+   }
+  ]
+ }
+}

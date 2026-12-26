@@ -42,6 +42,29 @@ Los resultados de cada corrida están en [`modelo/`](../modelo/). En la Región 
 
 Cerca de 2 puntos de ese error se deben a que Casen encuesta pocos hogares por comuna. El Ministerio no recomienda estimaciones comunales con Casen: aquí se usan solo como contraste.
 
+### Dentro de las comunas
+
+Una comuna puede calzar aunque sus sectores estén mal estimados, si los errores se compensan al sumar. Para comprobarlo, `scripts/validar_subcomunal.py` predice cada conglomerado de Casen (unos 5 hogares) con un modelo que no vio ningún hogar de su comuna. Luego ordena los conglomerados de cada comuna según el ABC1 estimado y compara cada cuarto con lo observado. Son las 42 comunas de la Región Metropolitana con 20 conglomerados o más.
+
+| ABC1 | Modelo | Casen |
+|---|---:|---:|
+| Cuarto más bajo | 9,2 % | 9,1 % |
+| Segundo | 20,8 % | 20,5 % |
+| Tercero | 31,6 % | 33,4 % |
+| Cuarto más alto | 53,7 % | 54,0 % |
+
+En promedio, los errores no se compensan. En comunas concretas puede haber diferencias. Por tercios, con muestras de 31 a 223 hogares cada uno:
+
+| ABC1, modelo / Casen | Bajo | Medio | Alto |
+|---|---:|---:|---:|
+| Huechuraba | 5 / 3 % | 26 / 28 % | 80 / 78 % |
+| Peñalolén | 5 / 1 % | 11 / 9 % | 54 / 61 % |
+| Las Condes | 44 / 56 % | 81 / 80 % | 93 / 93 % |
+
+En Peñalolén el modelo suaviza algo los extremos, y en Las Condes se queda corto en el tercio más bajo. En Tarapacá solo se puede probar en Iquique y Alto Hospicio: el cuarto más bajo da 4,5 % contra 3,3 %, y el más alto, 47,5 % contra 52,0 %.
+
+Esta prueba no es una validación independiente de cada manzana. Usa la misma encuesta, aunque con comunas no vistas, y los datos de Casen en vez de los del Censo. Casen tampoco publica la ubicación de los conglomerados, así que no se pueden contrastar con manzanas concretas.
+
 ### Tarapacá
 
 Solo Iquique y Alto Hospicio tienen 200 hogares encuestados o más, y juntas son el 92 % de los hogares. Como el total regional se ajusta a Casen, es casi seguro que esas dos comunas calcen, y la prueba comunal dice poco. Por eso se hizo otra más exigente: predecir la región sin usar ninguno de sus hogares ni ajustar el total.
@@ -68,6 +91,14 @@ Suma el azar de tener pocos hogares, el parecido entre vecinos que el modelo no 
 En Tarapacá va de ± 7 a ± 13. Es menor en las manzanas chicas porque hay menos ABC1, no porque la estimación sea mejor.
 
 En grupos de Casen de 3 a 20 hogares, el valor observado cayó dentro del margen al menos el 94 % de las veces.
+
+## Revisión antes de publicar
+
+`scripts/revisar_gse.py` busca estimaciones raras, que las pruebas por comuna no detectan porque se diluyen: demasiadas personas por hogar, un ABC1 muy lejos de lo habitual para la escolaridad del lugar, o muy distinto al de las vecinas sin que la escolaridad lo explique. Se creó después de encontrar cárceles mostradas como 100 % ABC1. Aplicado a esa versión, marca los ocho casos con más de 95 % de ABC1 y un recinto colectivo.
+
+En la versión actual marca 31 lugares en la Región Metropolitana, con 283 hogares, y ninguno en Tarapacá. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
+
+También se comprobó en Casen, con conglomerados no vistos, que el margen funciona cuando trabaja poca gente: con 2 ocupados o menos, el valor observado cae dentro el 92 % de las veces.
 
 ## Límites
 

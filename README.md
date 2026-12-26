@@ -75,6 +75,7 @@ pip install -r requirements.txt
 python3 scripts/descargar_datos.py   # 1. baja las bases oficiales
 python3 scripts/limpiar_censo.py     # 2. ordena el Censo y lo cuadra con el INE
 python3 scripts/estimar_gse.py       # 3. estima los grupos socioeconómicos
+python3 scripts/revisar_gse.py       #    opcional: lista estimaciones que conviene mirar
 python3 scripts/generar_mapa.py      # 4. actualiza los datos del sitio
 ```
 
@@ -88,7 +89,7 @@ El paso 2 se detiene si los totales no coinciden con los que publica el INE. `de
 
 | Ruta | Contenido |
 |---|---|
-| `scripts/` | Los cuatro pasos, en orden |
+| `scripts/` | Los cuatro pasos, en orden, la revisión de estimaciones raras y la validación dentro de las comunas |
 | `modelo/` | Matriz GSE AIM 2023 y resultados de la validación |
 | `sitio/` | La página: HTML, JavaScript y datos ya procesados. No usa servidor ni base de datos |
 | `docs/` | [Datos y variables](docs/datos.md), [método y límites](docs/gse.md) y [licencias](docs/licencias.md) |
