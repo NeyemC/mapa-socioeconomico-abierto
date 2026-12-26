@@ -1,6 +1,6 @@
 # Datos
 
-Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana y `r01_` para Tarapacá.
+Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá y `r09_` para La Araucanía.
 
 ## Datos limpios del Censo
 
@@ -21,6 +21,15 @@ Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). 
 | Hogares | 121.511 | 117.717 | 3.794 | 0 |
 | Viviendas particulares | 143.175 | 139.405 | 3.770 | 0 |
 | Viviendas particulares ocupadas | 122.072 | 118.328 | 3.744 | 0 |
+
+| La Araucanía | INE | En el mapa | Sin manzana asignada | Diferencia |
+|---|---:|---:|---:|---:|
+| Personas | 1.010.423 | 1.003.546 | 6.877 | 0 |
+| Hogares | 373.360 | 370.571 | 2.789 | 0 |
+| Viviendas particulares | 480.958 | 478.128 | 2.830 | 0 |
+| Viviendas particulares ocupadas | 392.995 | 390.180 | 2.815 | 0 |
+
+En La Araucanía, 23.595 viviendas ocupadas (6 %) no tuvieron entrevista, por moradores ausentes u otras razones. Sus hogares no están en los datos.
 
 El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en una manzana. No se pueden dibujar, pero sí se suman en `rNN_comunas.csv`.
 
@@ -55,7 +64,7 @@ Las cifras de esta lista son de la Región Metropolitana, salvo que se indique o
 - **Unidades agrupadas.** El INE junta manzanas con 1 a 3 viviendas ocupadas con otras cercanas, así que un polígono puede tener partes separadas.
 - **Resumen comunal.** Hay 16 unidades con algún conteo suprimido, que no se puede sumar. El efecto en los porcentajes comunales es mínimo.
 - **Promedios comunales de escolaridad.** Se ponderan por adultos a partir de promedios por manzana redondeados a 0,1, así que son aproximados.
-- **Cortes de color.** Dejan una cantidad parecida de hogares por color y se redondean. Se calculan con la Región Metropolitana y se usan en todas las regiones, para zonas y manzanas: un color siempre significa lo mismo.
+- **Cortes de color.** Dejan una cantidad parecida de hogares por color y se redondean. Se calculan con la Región Metropolitana y se usan en todas las regiones, para zonas y manzanas: un color siempre significa lo mismo. La excepción es D y E, con cortes fijos en 10, 20, 30, 45 y 65 %: con los de la Región Metropolitana, el 60 % de los hogares de La Araucanía quedaba en un solo color.
 - **Terreno sin entidad.** En Tarapacá, la cartografía del INE deja 1.169 km² al oeste de Pozo Almonte sin asignar a ninguna entidad. No faltan hogares, porque los totales cuadran. Se ve como «sin dato».
 
 ## Estimaciones por grupo socioeconómico

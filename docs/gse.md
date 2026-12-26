@@ -76,6 +76,19 @@ Solo Iquique y Alto Hospicio tienen 200 hogares encuestados o más, y juntas son
 
 En la Región Metropolitana, la misma prueba da 30,1 % de ABC1 contra 31,5 %, y 25,0 % de D y E contra 23,5 %. En las otras cinco comunas de Tarapacá, Casen encuestó entre 25 y 96 hogares, así que su estimación casi no se puede comprobar.
 
+### La Araucanía
+
+Es la primera región con mucha población rural: un tercio de sus hogares. El modelo que no vio la región se queda corto en los grupos bajos: 43,9 % de D y E contra 48,7 % en Casen. El ajuste al total regional lo corrige sin decirle qué es rural, y el campo y la ciudad quedan cerca de Casen:
+
+| | Mapa | Casen |
+|---|---:|---:|
+| ABC1, urbano | 17,5 % | 15,8 % |
+| ABC1, rural | 5,5 % | 7,7 % |
+| D y E, urbano | 40,8 % | 42,8 % |
+| D y E, rural | 65,3 % | 64,7 % |
+
+En las cinco comunas con 200 hogares encuestados o más, el error medio es de 2,7 puntos en ABC1 y 3,8 en D y E. Ninguna es mayormente rural. En esas, Casen encuestó 136 hogares o menos, así que su estimación se comprueba en conjunto y no una por una.
+
 ## Margen de error
 
 Suma el azar de tener pocos hogares, el parecido entre vecinos que el modelo no explica y la incertidumbre de la muestra de Casen (100 réplicas). Margen típico en ABC1 en la Región Metropolitana, al 90 %:
@@ -96,14 +109,14 @@ En grupos de Casen de 3 a 20 hogares, el valor observado cayó dentro del margen
 
 `scripts/revisar_gse.py` busca estimaciones raras, que las pruebas por comuna no detectan porque se diluyen: demasiadas personas por hogar, un ABC1 muy lejos de lo habitual para la escolaridad del lugar, o muy distinto al de las vecinas sin que la escolaridad lo explique. Se creó después de encontrar cárceles mostradas como 100 % ABC1. Aplicado a esa versión, marca los ocho casos con más de 95 % de ABC1 y un recinto colectivo.
 
-En la versión actual marca 31 lugares en la Región Metropolitana, con 283 hogares, y ninguno en Tarapacá. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
+En la versión actual marca 31 lugares en la Región Metropolitana, con 283 hogares, 10 en La Araucanía, con 59, y ninguno en Tarapacá. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
 
 También se comprobó en Casen, con conglomerados no vistos, que el margen funciona cuando trabaja poca gente: con 2 ocupados o menos, el valor observado cae dentro el 92 % de las veces.
 
 ## Límites
 
 - **No se puede comprobar una manzana en particular.** Lo validado es el método, con grupos de hogares de tamaño parecido y con comunas.
-- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 215 en la Región Metropolitana y 13 en Tarapacá. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
+- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 215 en la Región Metropolitana, 13 en Tarapacá y 52 en La Araucanía. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
 - **El margen es aproximado.** No incluye posibles errores de la regla de clasificación.
 - **Los extremos se suavizan.** En las comunas con menos ABC1, el modelo tiende a estimar unos puntos de más.
 - **El grupo más probable simplifica demasiado.** Cerca del 60 % de las manzanas queda en C3, y E y C1b casi no aparecen. Conviene leer el reparto completo.

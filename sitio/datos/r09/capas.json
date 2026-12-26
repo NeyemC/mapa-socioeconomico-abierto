@@ -1,0 +1,149 @@
+{
+  "region": 9,
+  "nombre": "Región de La Araucanía",
+  "limites": [
+    [
+      -73.52,
+      -39.637
+    ],
+    [
+      -70.827,
+      -37.582
+    ]
+  ],
+  "vista": [
+    [
+      -72.7,
+      -38.8
+    ],
+    [
+      -72.53,
+      -38.69
+    ]
+  ],
+  "mediana_hogares": 18,
+  "pct_sin_manzana": 0.7,
+  "comunas_comparadas": 5,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 14.6,
+      "casen": 13.6
+    },
+    "de": {
+      "modelo": 43.9,
+      "casen": 48.7
+    }
+  },
+  "zoom_manzanas": 12,
+  "hogares_region": 373360,
+  "errores": {
+    "abc": 2.7,
+    "de": 3.8
+  },
+  "margenes": {
+    "1-9": 11,
+    "10-19": 9,
+    "20-39": 7,
+    "40-99": 6,
+    "100+": 6
+  },
+  "grupos_region": [
+    12.1,
+    36.7,
+    26.6,
+    11.0,
+    6.3,
+    6.6,
+    0.7
+  ],
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 11.3
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 23.0
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 20.2
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 45.4
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 4.1
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 17.8
+    },
+    "abc": {
+      "columna": "abc1",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        35.0,
+        70.0
+      ],
+      "region": 13.6
+    },
+    "de": {
+      "columna": "de",
+      "cortes": [
+        10.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 48.8
+    }
+  }
+}

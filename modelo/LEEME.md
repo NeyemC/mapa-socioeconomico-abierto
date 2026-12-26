@@ -1,7 +1,7 @@
 # Modelo
 
 - **`matriz_gse_aim_2023.csv`:** grupo socioeconómico según educación (1 a 5), ocupación (1 a 6) y tramo de ingreso (1 a 7) del principal sostenedor del hogar. Es la clasificación de AIM Chile, publicada en *Actualización y Manual de Aplicación GSE AIM 2023* (enero de 2024).
-- **`validacion_r13.json` y `validacion_r01.json`:** resultados de `scripts/estimar_gse.py` para la Región Metropolitana y Tarapacá.
+- **`validacion_r13.json` y `validacion_r01.json`:** resultados de `scripts/estimar_gse.py` para la Región Metropolitana, Tarapacá y La Araucanía (`_r09`).
 - **`validacion_subcomunal_r13.json` y `validacion_subcomunal_r01.json`:** resultados de `scripts/validar_subcomunal.py`, que prueba el modelo dentro de cada comuna.
 
 ## Códigos

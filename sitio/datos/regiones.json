@@ -4,6 +4,10 @@
     "nombre": "Región de Tarapacá"
   },
   {
+    "region": 9,
+    "nombre": "Región de La Araucanía"
+  },
+  {
     "region": 13,
     "nombre": "Región Metropolitana"
   }

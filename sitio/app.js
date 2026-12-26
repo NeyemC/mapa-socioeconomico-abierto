@@ -386,7 +386,7 @@ function escribirTextos() {
   const n = meta.comunas_comparadas, s = meta.sin_ver_la_region;
   const errores = `${nf1.format(meta.errores.abc)} puntos en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
   $("#validacion").textContent = n >= 5
-    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}.`
+    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.`
     : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.`;
   $("#mar-min").textContent = meta.margenes["100+"];
   $("#mar-max").textContent = meta.margenes["1-9"];

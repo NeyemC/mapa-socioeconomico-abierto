@@ -46,6 +46,8 @@ CAPAS = {
 }
 # Capas estimadas (ver estimar_gse.py).
 ESTIMADAS = {"abc": ("abc1", 5), "de": ("de", 5)}
+# En D y E los cortes de la RM dejan casi todo el campo en un solo color: se fijan a mano.
+CORTES_FIJOS = {"de": [10.0, 20.0, 30.0, 45.0, 65.0]}
 GRUPOS = ["E", "D", "C3", "C2", "C1b", "C1a", "AB"]
 
 
@@ -216,6 +218,8 @@ def main() -> int:
     referencia = {} if propios else json.loads(REFERENCIA.read_text(encoding="utf-8"))["capas"]
 
     def cortes_de(corto: str, df: pd.DataFrame, columna: str, paso: float) -> list[float]:
+        if corto in CORTES_FIJOS:
+            return CORTES_FIJOS[corto]
         return cortes(df, columna, paso) if propios else referencia[corto]["cortes"]
 
     capas = {

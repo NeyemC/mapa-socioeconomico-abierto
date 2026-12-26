@@ -17,6 +17,18 @@ n_hog = 121511
 n_vp = 143175
 n_vp_ocupada = 122072
 
+# Personas de La Araucanía: total regional del Censo 2024 publicado en prensa, sin documento del INE a mano.
+#   https://www.memo.com.ar/analitica/curiosidades-censo-chile/
+[9]
+nombre = "Región de La Araucanía"
+corto = "Región de La Araucanía"
+vista = [[-72.70, -38.80], [-72.53, -38.69]]
+comunas = 32
+n_per = 1010423
+n_hog = 373360
+n_vp = 480958
+n_vp_ocupada = 392995
+
 [13]
 nombre = "Región Metropolitana de Santiago"
 corto = "Región Metropolitana"

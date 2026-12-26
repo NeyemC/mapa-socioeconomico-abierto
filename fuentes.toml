@@ -19,6 +19,14 @@ archivo = "cartografia_censo2024_R01.zip"
 mb = 8.5
 extraer = true
 
+[censo_cartografia_araucania]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de La Araucanía (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R09.zip"
+archivo = "cartografia_censo2024_R09.zip"
+mb = 42.8
+extraer = true
+
 [censo_manzana]
 grupo = "censo"
 descripcion = "Base manzana-entidad Censo 2024, todo el país (csv)"

@@ -1,6 +1,6 @@
 # Mapa socioeconómico abierto
 
-Grupos socioeconómicos (GSE AIM) estimados para cada manzana de las regiones Metropolitana y de Tarapacá, con datos públicos, código abierto y su margen de error.
+Grupos socioeconómicos (GSE AIM) estimados para cada manzana de las regiones Metropolitana, de Tarapacá y de La Araucanía, con datos públicos, código abierto y su margen de error.
 
 Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar, probar los modelos y documentar.
 
@@ -16,7 +16,7 @@ Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de
 - **Seis indicadores del Censo 2024, sin modelo:** escolaridad, educación terciaria, directivos y profesionales, internet fija, hacinamiento y arriendo.
 - **Una ficha por lugar,** con los siete grupos (E, D, C3, C2, C1b, C1a y AB), el margen de error y la comparación con la comuna y la región.
 - **Búsqueda por código INE** de manzana, entidad rural, zona o aldea, y una tabla por comuna.
-- **Dos regiones,** con los mismos colores para que se puedan comparar.
+- **Tres regiones,** con los mismos colores para que se puedan comparar.
 
 De lejos se ven zonas censales y, al acercarse, manzanas.
 
@@ -26,7 +26,7 @@ Casen tiene ingresos, pero encuesta pocos hogares. El Censo cubre casi todos los
 
 1. **Clasificar.** Cada hogar de Casen 2024 recibe su grupo con la matriz GSE AIM 2023, que cruza educación, ocupación e ingreso.
 2. **Aprender.** Una regresión logística multinomial aprende cómo se relaciona cada grupo con 17 variables que también están en el Censo.
-3. **Aplicar.** El modelo estima los siete grupos en cada manzana y entidad rural: 52.080 en la Región Metropolitana (98,0 % de sus hogares) y 3.106 en Tarapacá (96,2 %).
+3. **Aplicar.** El modelo estima los siete grupos en cada manzana y entidad rural: 52.080 en la Región Metropolitana (98,0 % de sus hogares), 3.106 en Tarapacá (96,2 %) y 13.923 en La Araucanía (98,7 %).
 4. **Ajustar y validar.** El total regional se ajusta a Casen. Las comunas no se ajustan: sirven para comprobar el resultado.
 
 ### Qué tan bien estima
@@ -65,7 +65,7 @@ Abre <http://localhost:8000>. No funciona abriendo `index.html` con doble clic.
 
 ### Reproducir todo desde las fuentes
 
-Necesitas Python 3.11 o superior, unos 191 MB de descarga y un equipo con más de 8 GB de memoria: el paso 3 ocupa unos 6 GB al leer Casen. Los otros pasos usan menos de 1 GB.
+Necesitas Python 3.11 o superior, unos 234 MB de descarga y un equipo con más de 8 GB de memoria: el paso 3 ocupa unos 6 GB al leer Casen. Los otros pasos usan menos de 1 GB.
 
 ```bash
 python3 -m venv .venv
@@ -79,7 +79,7 @@ python3 scripts/revisar_gse.py       #    opcional: lista estimaciones que convi
 python3 scripts/generar_mapa.py      # 4. actualiza los datos del sitio
 ```
 
-Los pasos 2 a 4 trabajan con la Región Metropolitana. Para Tarapacá, repítelos con `--region 1`.
+Los pasos 2 a 4 trabajan con la Región Metropolitana. Para Tarapacá, repítelos con `--region 1`, y para La Araucanía, con `--region 9`.
 
 En Windows, usa `python` en vez de `python3`. En Ubuntu, si falla el primer comando, instala `python3-venv`.
 
