@@ -45,9 +45,10 @@ CAPAS = {
     "arr": ("pct_arriendo", 5),
 }
 # Capas estimadas (ver estimar_gse.py).
-ESTIMADAS = {"abc": ("abc1", 5), "de": ("de", 5)}
+ESTIMADAS = {"nse": ("nse", 5), "abc": ("abc1", 5), "de": ("de", 5)}
+# El índice NSE promedia 40 en el país: ese corte separa lo que está sobre y bajo Chile.
 # En D y E los cortes de la RM dejan casi todo el campo en un solo color: se fijan a mano.
-CORTES_FIJOS = {"de": [10.0, 20.0, 30.0, 45.0, 65.0]}
+CORTES_FIJOS = {"nse": [20.0, 30.0, 40.0, 50.0, 65.0], "de": [10.0, 20.0, 30.0, 45.0, 65.0]}
 GRUPOS = ["E", "D", "C3", "C2", "C1b", "C1a", "AB"]
 
 
@@ -113,8 +114,8 @@ def preparar(g: gpd.GeoDataFrame, gse: pd.DataFrame) -> gpd.GeoDataFrame:
     for corto, (columna, _) in ESTIMADAS.items():
         datos[corto] = e[columna].astype("float64").where(con)
     datos["top"] = e["probable"].astype("Int32").where(con)
-    # En décimas de punto: los siete grupos y los márgenes de ABC1 y de D y E.
-    cols = [f"gse_{x}" for x in GRUPOS] + ["abc1_min", "abc1_max", "de_min", "de_max"]
+    # En décimas de punto: los siete grupos y los márgenes de ABC1, de D y E y del índice.
+    cols = [f"gse_{x}" for x in GRUPOS] + ["abc1_min", "abc1_max", "de_min", "de_max", "nse_min", "nse_max"]
     hay = e["abc1"].notna()
     decimas = (10 * e.loc[hay, cols]).round().astype(int).astype(str)
     datos["g"] = decimas.agg(",".join, axis=1).reindex(g.index)
@@ -210,6 +211,7 @@ def main() -> int:
     validacion = json.loads((RAIZ / "modelo" / f"validacion_{l.prefijo()}.json").read_text(encoding="utf-8"))
     grupos_region = validacion["region"]
     region_gse = {
+        "nse": validacion["nse_region"],
         "abc": round(grupos_region["C1b"] + grupos_region["C1a"] + grupos_region["AB"], 1),
         "de": round(grupos_region["E"] + grupos_region["D"], 1),
     }
@@ -251,8 +253,10 @@ def main() -> int:
             "comunas_comparadas": validacion["comunas_comparadas"],
             "sin_ver_la_region": validacion["sin_ver_la_region"],
             "zoom_manzanas": ZOOM_MANZANAS, "hogares_region": int(region["n_hog"]),
-            "errores": {k: validacion[v]["error_medio"] for k, v in (("abc", "abc1"), ("de", "de"))},
+            "errores": {k: validacion[v]["error_medio"] for k, v in (("nse", "nse"), ("abc", "abc1"), ("de", "de"))},
             "margenes": {k: int(v) for k, v in validacion["margen_abc1_por_hogares"].items()},
+            "margenes_nse": {k: int(v) for k, v in validacion["margen_nse_por_hogares"].items()},
+            "nse_pais": validacion["nse_pais"],
             "grupos_region": [grupos_region[x] for x in GRUPOS], "capas": capas}
     (SALIDA / "capas.json").write_text(
         json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

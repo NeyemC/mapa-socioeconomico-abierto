@@ -1,6 +1,7 @@
 import * as maplibregl from "./vendor/maplibre-gl.mjs";
 
 const CAPAS = {
+  nse: { corto: "Índice NSE", titulo: "Índice NSE, de 0 a 100", nota: "Puntaje promedio de los hogares según su grupo, de E = 0 a AB = 100", unidad: " puntos", estimada: true },
   abc: { corto: "GSE alto (ABC1)", titulo: "Hogares ABC1", nota: "Suma de los grupos AB, C1a y C1b", unidad: " %", estimada: true },
   de: { corto: "GSE bajo (D y E)", titulo: "Hogares D y E", nota: "Suma de los grupos D y E", unidad: " %", estimada: true },
   top: { corto: "Grupo más probable", titulo: "Grupo más probable", nota: "Léelo con cuidado: casi siempre hay varios grupos mezclados. E y C1b casi no aparecen, aunque existan. Toca un lugar para ver el reparto completo", estimada: true, categoria: true },
@@ -44,7 +45,7 @@ const avisar = (texto, error = false) => {
 };
 
 const params = new URLSearchParams(location.search), pedida = params.get("capa");
-let capa = pedida in CAPAS ? pedida : "abc";
+let capa = pedida in CAPAS ? pedida : "nse";
 let regiones, datos, meta, comunas, porCut, mapa, elegida = null, sobre = null;
 
 /* Lee trozos del archivo si el servidor lo permite; si no (por ejemplo,
@@ -94,7 +95,7 @@ function pintarLeyenda() {
   }
   const { cortes, region } = meta.capas[capa];
   $("#ley-titulo").textContent = titulo;
-  $("#ley-nota").textContent = `${nota}. Región: ${valor(region, capa)}`;
+  $("#ley-nota").textContent = `${nota}. Región: ${valor(region, capa)}${capa === "nse" ? `. Chile: ${valor(meta.nse_pais, "nse")}` : ""}`;
   const f = (n) => new Intl.NumberFormat("es-CL").format(n);
   $("#ley-colores").replaceChildren(...COLORES.map((color, i) => {
     const li = crear("li"), muestra = crear("i");
@@ -138,13 +139,36 @@ function identificar(p) {
   return { nombre: `Manzana ${n(11, 14)}`, lugar: p.nom ? `${comuna}, aldea ${p.nom}` : `${comuna}, distrito ${n(5, 7)}, zona ${n(8, 11)}` };
 }
 
-/* "21,183,…" en décimas de punto: siete grupos, ABC1 mín. y máx., D y E mín. y máx. */
+/* "21,183,…" en décimas de punto: siete grupos y luego mín. y máx. de ABC1, de D y E y del índice NSE. */
 const leerGse = (p) => (p.g ? p.g.split(",").map((v) => v / 10) : null);
 const rango = (a, b) => `${nf.format(Math.round(a))} % y ${nf.format(Math.round(b))} %`;
 
+/* Puntaje sobre una escala de 0 a 100: la banda es el margen de error y la raya, el promedio de Chile. */
+function bloqueNse(p, c, d) {
+  const caja = crear("div", null, "nse"), n0 = (v) => nf.format(Math.round(v));
+  const puntaje = crear("p", null, "puntaje"), escala = crear("div", null, "escala"), min = d[11], max = d[12];
+  puntaje.append(crear("b", n0(p.nse)), " de 100 puntos");
+  const banda = crear("i", null, "banda"), punto = crear("i", null, "punto"), pais = crear("i", null, "pais");
+  banda.style.cssText = `left:${min}%;width:${max - min}%`;
+  punto.style.left = `${p.nse}%`;
+  pais.style.left = `${meta.nse_pais}%`;
+  escala.append(banda, pais, punto);
+  escala.setAttribute("aria-hidden", "true");
+  const lista = crear("ul");
+  for (const [nombre, v] of [["Comuna", c.nse], ["Región", meta.capas.nse.region], ["Chile", meta.nse_pais]]) {
+    const li = crear("li", `${nombre} `);
+    li.append(crear("b", v == null ? "s/d" : n0(v)));
+    lista.append(li);
+  }
+  caja.append(crear("h3", "Índice NSE (estimado)"), puntaje, escala, lista,
+    crear("p", `Con el margen de error, estaría entre ${n0(min)} y ${n0(max)}. La raya marca el promedio de Chile.`, "ayuda"));
+  return caja;
+}
+
 function bloqueGse(p, c) {
   const caja = crear("section", null, "gse"), d = leerGse(p);
-  caja.append(crear("h3", "Grupos socioeconómicos (estimado)"));
+  if (d) caja.append(bloqueNse(p, c, d));
+  caja.append(crear("h3", d ? "De qué grupos se compone" : "Nivel socioeconómico (estimado)"));
   if (!d) {
     caja.append(crear("p", meta.sin_casen.includes(p.cut) ? "Sin estimación: la encuesta Casen no se hace en esta comuna y no hay cómo comprobar el resultado." : p.col ? "Sin estimación, porque los datos del Censo describen en buena parte al recinto y no a los hogares." : "Sin estimación: faltan datos del Censo.", "ayuda"));
     return caja;
@@ -194,7 +218,7 @@ function pintarFicha({ p, punto }) {
     ficha.append(crear("p", "No hay hogares registrados aquí. Puede ser un parque, comercio, industria o un terreno que no está en la base censal.", "aviso"));
   } else {
     if (p.col) ficha.append(crear("p", `Unas ${nf.format(p.col)} de estas personas no viven en hogares: están en un recinto colectivo, como una residencia, un cuartel o una cárcel, o en situación de calle.`, "aviso"));
-    if (p.poc === 1) ficha.append(crear("p", "Tiene menos de 10 hogares: un solo hogar cambia mucho los porcentajes.", "aviso"));
+    if (p.poc === 1) ficha.append(crear("p", "Tiene menos de 10 hogares: un solo hogar cambia mucho el resultado.", "aviso"));
     ficha.append(bloqueGse(p, c), crear("h3", "Datos del Censo"));
     const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), fila = crear("tr");
     fila.append(...["Indicador", "Aquí", "Comuna", "Región"].map((t) => crear("th", t)));
@@ -224,7 +248,7 @@ function elegir(nueva) {
     pintarFicha(nueva);
     if (matchMedia("(max-width: 760px)").matches) $("#ficha").scrollIntoView({ block: "start" });
   } else {
-    $("#ficha").replaceChildren(crear("p", "Toca una zona o manzana para ver sus grupos socioeconómicos y compararla con su comuna.", "ayuda"));
+    $("#ficha").replaceChildren(crear("p", "Toca una zona o manzana para ver su índice, sus grupos socioeconómicos y compararla con su comuna.", "ayuda"));
   }
 }
 
@@ -288,7 +312,7 @@ function armarBuscador() {
 
 function armarTabla() {
   const cols = ["comuna", "hog", ...Object.keys(CAPAS).filter((k) => !CAPAS[k].categoria)];
-  const nombres = { comuna: "Comuna", hog: "Hogares", ...Object.fromEntries(Object.entries(CAPAS).map(([k, c]) => [k, k === "esc" ? "Escolaridad (años)" : k === "abc" ? "ABC1 (%)" : k === "de" ? "D y E (%)" : `${c.corto} (%)`])) };
+  const nombres = { comuna: "Comuna", hog: "Hogares", ...Object.fromEntries(Object.entries(CAPAS).map(([k, c]) => [k, k === "esc" ? "Escolaridad (años)" : k === "nse" ? "Índice NSE" : k === "abc" ? "ABC1 (%)" : k === "de" ? "D y E (%)" : `${c.corto} (%)`])) };
   let orden = "comuna", desc = false;
   const cuerpo = $("#tabla tbody"), cabeza = crear("tr");
   const fila = (d, total) => {
@@ -385,12 +409,12 @@ function escribirTextos() {
   $("#titulo-region").textContent = `${meta.nombre}, Censo y Casen 2024`;
   $("#codigo").placeholder = meta.region === 13 ? "13118041004034" : `Ej.: ${[...porCut.keys()].sort()[0]}…`;
   const n = meta.comunas_comparadas, s = meta.sin_ver_la_region;
-  const errores = `${nf1.format(meta.errores.abc)} puntos en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
+  const errores = `${nf1.format(meta.errores.nse)} puntos en el índice, ${nf1.format(meta.errores.abc)} en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
   $("#validacion").textContent = n >= 5
     ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n - meta.sin_casen.length}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.${meta.sin_casen.length ? ` En ${meta.sin_casen.map((c) => porCut.get(c).comuna).join(" y ")} no hay encuesta Casen, así que no se estima.` : ""}`
-    : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.`;
-  $("#mar-min").textContent = meta.margenes["100+"];
-  $("#mar-max").textContent = meta.margenes["1-9"];
+    : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.nse.modelo)} puntos en el índice, contra ${nf1.format(s.nse.casen)} en Casen; ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.`;
+  $("#mar-min").textContent = meta.margenes_nse["100+"];
+  $("#mar-max").textContent = meta.margenes_nse["1-9"];
   $("#mediana").textContent = meta.mediana_hogares;
   $("#sin-manzana").textContent = nf1.format(meta.pct_sin_manzana);
 }
@@ -502,10 +526,10 @@ async function iniciar() {
       if (sobre !== clave) {
         sobre = clave;
         const caja = crear("div");
-        const d = CAPAS[capa].estimada && leerGse(p), i = capa === "abc" ? 7 : 9;
+        const d = CAPAS[capa].estimada && leerGse(p), i = { abc: 7, de: 9, nse: 11 }[capa];
         if (CAPAS[capa].categoria) caja.append(crear("b", d ? `${GRUPOS[p.top]}, con ${nf.format(Math.round(d[p.top]))} % de los hogares` : "Sin dato"));
         else caja.append(crear("b", valor(p[capa], capa)));
-        if (d && !CAPAS[capa].categoria) caja.append(crear("div", `Margen: entre ${rango(d[i], d[i + 1])}`));
+        if (d && !CAPAS[capa].categoria) caja.append(crear("div", `Margen: entre ${capa === "nse" ? `${Math.round(d[i])} y ${Math.round(d[i + 1])}` : rango(d[i], d[i + 1])}`));
         caja.append(crear("div", `${identificar(p).nombre}, ${porCut.get(p.cut).comuna}`));
         globo.setDOMContent(caja).addTo(mapa);
       }

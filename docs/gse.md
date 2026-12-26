@@ -31,6 +31,35 @@ Error medio en conglomerados de la RM no vistos, promedio de ABC1 y de D y E:
 | Gradient boosting | 11,2 |
 | Random forest | 11,7 |
 
+## Índice NSE
+
+Resume en un número los siete grupos de un lugar. Cada hogar aporta un puntaje según su grupo, y el índice es el promedio:
+
+| E | D | C3 | C2 | C1b | C1a | AB |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 16,7 | 33,3 | 50 | 66,7 | 83,3 | 100 |
+
+Va de 0, si todos los hogares fueran E, a 100, si todos fueran AB. En Casen 2024, el promedio de Chile es 39,9.
+
+- **Es una definición de este proyecto, no de AIM.** Usa sus grupos, pero no su respaldo.
+- **Supone distancias iguales entre grupos.** Se probaron otros dos puntajes, uno según el ingreso medio de cada grupo y otro según su peso en el país. Los tres ordenan las manzanas casi igual (correlación de rangos de 1,00).
+- **No agrega información nueva.** Se calcula desde los mismos siete grupos y ordena los lugares casi como el ABC1 (0,99). Su ventaja es usar toda la distribución, distinguir mejor en la mitad de la escala y permitir comparar.
+- **Un promedio no muestra la mezcla.** Dos lugares con el mismo puntaje pueden tener repartos distintos. Por eso la ficha incluye los siete grupos.
+
+Al predecir comunas no vistas, la correlación con Casen por conglomerado es de 0,91. La del ABC1 es de 0,87 y la de D y E, de 0,80.
+
+| Índice NSE | Sin ver la región, modelo / Casen | Error medio por comuna |
+|---|---:|---:|
+| Metropolitana | 45,1 / 46,5 | 2,3 puntos (27 comunas) |
+| Tarapacá | 38,0 / 38,9 | dice poco: 2 comunas |
+| Valparaíso | 38,6 / 37,8 | 1,4 puntos (10 comunas) |
+| Biobío | 36,9 / 36,2 | 1,3 puntos (9 comunas) |
+| La Araucanía | 33,0 / 30,9 | 2,2 puntos (5 comunas) |
+
+El margen típico, al 90 %, va de ± 5 puntos en lugares de 100 hogares o más a ± 12 o 13 en los de menos de 10. Con conglomerados no vistos, el valor observado cae dentro del margen el 96 % de las veces.
+
+**En la parte más alta, el índice no ordena bien las comunas.** Da 77,5 a Providencia y 77,1 a Vitacura, pero en Casen son 73,8 y 83,3. El modelo reconoce mal al grupo AB, porque lo separa sobre todo el ingreso, que el Censo no pregunta.
+
 ## Validación
 
 Los resultados de cada corrida están en [`modelo/`](../modelo/). En la Región Metropolitana, cada comuna se predijo sin usar su propia muestra. En las 27 comunas con 200 hogares encuestados o más:

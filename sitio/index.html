@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mapa socioeconómico abierto</title>
-<meta name="description" content="Grupos socioeconómicos estimados e indicadores del Censo 2024 por manzana en cinco regiones de Chile. Datos públicos y código abierto.">
+<meta name="description" content="Índice de nivel socioeconómico, grupos GSE estimados e indicadores del Censo 2024 por manzana en cinco regiones de Chile. Datos públicos y código abierto.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23561c45%27 d=%27M1 1h6v6H1z%27/%3E%3Cpath fill=%27%23b3627c%27 d=%27M9 1h6v6H9zM1 9h6v6H1z%27/%3E%3Cpath fill=%27%23e6b9b4%27 d=%27M9 9h6v6H9z%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="estilo.css">
@@ -16,7 +16,7 @@
   <header>
     <h1>Mapa socioeconómico abierto</h1>
     <p id="titulo-region">Censo y Casen 2024</p>
-    <p class="autor">Desarrollado por Neyem Cares (<a href="https://github.com/NeyemC" target="_blank" rel="noopener">NeyemC</a>). <a href="https://github.com/NeyemC/mapa-socioeconomico-abierto/blob/main/CAMBIOS.md">Versión 1.3</a></p>
+    <p class="autor">Desarrollado por Neyem Cares (<a href="https://github.com/NeyemC" target="_blank" rel="noopener">NeyemC</a>). <a href="https://github.com/NeyemC/mapa-socioeconomico-abierto/blob/main/CAMBIOS.md">Versión 2.0</a></p>
   </header>
 
   <div id="elegir-region">
@@ -41,7 +41,7 @@
   </section>
 
   <section id="ficha" aria-live="polite">
-    <p class="ayuda">Toca una zona o manzana para ver sus grupos socioeconómicos y compararla con su comuna.</p>
+    <p class="ayuda">Toca una zona o manzana para ver su índice, sus grupos socioeconómicos y compararla con su comuna.</p>
   </section>
 
   <div id="acciones">
@@ -70,15 +70,18 @@
 <dialog id="acerca" aria-labelledby="acerca-titulo">
   <form method="dialog"><h2 id="acerca-titulo">Fuentes y límites</h2><button>Cerrar</button></form>
   <div class="deslizar texto">
+    <h3>Índice NSE</h3>
+    <p>Resume en un número el nivel socioeconómico de un lugar. Cada hogar aporta según su grupo: E vale 0 puntos; D, 17; C3, 33; C2, 50; C1b, 67; C1a, 83, y AB, 100. El índice es el promedio. Un lugar donde todos fueran E tendría 0 y uno donde todos fueran AB, 100.</p>
+    <p>Es una definición de este proyecto, no de AIM, y supone que la distancia entre un grupo y el siguiente es siempre la misma. Dos lugares pueden tener el mismo puntaje con mezclas distintas; por eso la ficha muestra también los siete grupos.</p>
     <h3>Grupos socioeconómicos</h3>
     <p>Son una estimación. El Censo no pregunta ingresos, así que se clasificaron los hogares de la encuesta Casen 2024 con la matriz GSE AIM 2023, y un modelo aprendió cómo se relaciona cada grupo con la educación, la ocupación, el empleo, las edades y el tamaño del hogar, que también están en el Censo.</p>
     <p id="validacion"></p>
-    <p>Cada manzana tiene su propia estimación, y las zonas y comunas suman sus manzanas. El margen típico en ABC1 va de ± <span id="mar-min"></span> puntos en manzanas de 100 hogares o más a ± <span id="mar-max"></span> en las de menos de 10. No existe un dato público para comprobar una manzana en particular.</p>
+    <p>Cada manzana tiene su propia estimación, y las zonas y comunas suman sus manzanas. El margen típico del índice va de ± <span id="mar-min"></span> puntos en manzanas de 100 hogares o más a ± <span id="mar-max"></span> en las de menos de 10. No existe un dato público para comprobar una manzana en particular.</p>
     <p>El resultado dice cómo se repartirían los hogares, no a qué grupo pertenece cada uno. No debe usarse para asignar beneficios ni excluir a nadie.</p>
     <h3>Indicadores del Censo</h3>
     <p>Se calculan con conteos que publica el INE, sin modelos.</p>
     <h3>Qué ves en cada zoom</h3>
-    <p>De lejos, zonas censales, aldeas y entidades rurales. Al acercarte, manzanas. Los colores usan la misma escala en ambos casos y en todas las regiones, y el grupo más probable de una zona es el de su reparto total.</p>
+    <p>De lejos, zonas censales, aldeas y entidades rurales. Al acercarte, manzanas. Los colores del índice cambian en 40 puntos, el promedio de Chile, para distinguir lo que está por encima y por debajo. Cada capa usa la misma escala de cerca, de lejos y en todas las regiones, y el grupo más probable de una zona es el de su reparto total.</p>
     <h3>Límites</h3>
     <ul>
       <li>La mitad de las manzanas tiene <span id="mediana"></span> hogares o menos. Una diferencia entre dos manzanas vecinas puede deberse a unas pocas familias.</li>

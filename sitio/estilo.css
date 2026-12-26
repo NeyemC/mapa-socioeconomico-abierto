@@ -168,3 +168,13 @@ dialog h2 { font-size: 18px; }
   #panel.con-ficha #leyenda { order: 1; }
 }
 @media (prefers-reduced-motion: no-preference) { #capas label { transition: background-color .12s; } }
+
+/* Índice NSE en la ficha: la escala usa los mismos colores y cortes del mapa. */
+.nse .puntaje { margin: 4px 0 8px; }
+.nse .puntaje b { font-size: 30px; line-height: 1; }
+.nse .escala { position: relative; height: 12px; margin: 0 6px 8px; border-radius: 6px; background: linear-gradient(90deg, #f4dacd 20%, #e6b9b4 20% 30%, #d18f97 30% 40%, #b3627c 40% 50%, #8a3a60 50% 65%, #561c45 65%); }
+.nse .escala i { position: absolute; display: block; }
+.nse .banda { top: -4px; bottom: -4px; border: 1.5px solid #1f1a17; border-radius: 4px; box-sizing: border-box; }
+.nse .pais { top: -4px; bottom: -4px; width: 0; border-left: 2px dashed #1f1a17; }
+.nse .punto { top: -2px; width: 16px; height: 16px; margin-left: -8px; border: 2px solid #1f1a17; border-radius: 50%; background: #fff; box-sizing: border-box; }
+.nse ul { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 14px; }

@@ -1,18 +1,19 @@
 # Mapa socioeconómico abierto
 
-Grupos socioeconómicos (GSE AIM) estimados para cada manzana de cinco regiones de Chile (Tarapacá, Valparaíso, Biobío, La Araucanía y Metropolitana), con datos públicos, código abierto y su margen de error.
+Índice de nivel socioeconómico y grupos GSE AIM estimados para cada manzana de cinco regiones de Chile (Tarapacá, Valparaíso, Biobío, La Araucanía y Metropolitana), con datos públicos, código abierto y su margen de error.
 
 Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar, probar los modelos y documentar.
 
 ### [Abrir el mapa](https://neyemc.github.io/mapa-socioeconomico-abierto/)
 
-![Mapa del Gran Santiago con el porcentaje estimado de hogares ABC1 por zona censal](docs/mapa.png)
+![Mapa del Gran Santiago con el índice NSE estimado por zona censal](docs/mapa.png)
 
 > **Son estimaciones, no mediciones.** El Censo no pregunta ingresos. El mapa indica cómo se repartirían los hogares de una manzana entre los grupos, no a qué grupo pertenece cada hogar. No debe usarse para asignar beneficios ni excluir a nadie.
 
 ## Qué muestra
 
-- **Tres capas estimadas:** hogares ABC1, hogares D y E, y grupo más probable.
+- **Un índice NSE de 0 a 100** que resume los siete grupos de cada lugar, con su margen de error. Es una definición de este proyecto, no de AIM.
+- **Otras tres capas estimadas:** hogares ABC1, hogares D y E, y grupo más probable.
 - **Seis indicadores del Censo 2024, sin modelo:** escolaridad, educación terciaria, directivos y profesionales, internet fija, hacinamiento y arriendo.
 - **Una ficha por lugar,** con los siete grupos (E, D, C3, C2, C1b, C1a y AB), el margen de error y la comparación con la comuna y la región.
 - **Búsqueda por código INE** de manzana, entidad rural, zona o aldea, y una tabla por comuna.

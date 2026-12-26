@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.0 (26 de diciembre de 2026)
+
+- **Índice NSE:** un puntaje de 0 a 100 que resume los siete grupos de cada lugar. Es la capa principal y tiene su propio margen de error.
+- La ficha muestra primero el índice, comparado con la comuna, la región y Chile, y luego los grupos que lo componen.
+- Las estimaciones de los siete grupos son las mismas de la 1.3.
+
 ## 1.3 (26 de diciembre de 2026)
 
 - Valparaíso y Biobío.

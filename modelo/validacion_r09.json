@@ -12,6 +12,11 @@
     "sesgo": -0.2,
     "correlacion": 0.846
   },
+  "nse": {
+    "error_medio": 2.2,
+    "sesgo": -0.5,
+    "correlacion": 0.861
+  },
   "sin_ver_la_region": {
     "abc1": {
       "modelo": 14.6,
@@ -20,11 +25,16 @@
     "de": {
       "modelo": 43.9,
       "casen": 48.7
+    },
+    "nse": {
+      "modelo": 33.0,
+      "casen": 30.9
     }
   },
   "error_de_area_pts": {
     "abc1": 3.3,
-    "de": 5.4
+    "de": 5.4,
+    "nse": 2.7
   },
   "margen_abc1_por_hogares": {
     "1-9": 11.0,
@@ -33,6 +43,15 @@
     "40-99": 6.0,
     "100+": 6.0
   },
+  "margen_nse_por_hogares": {
+    "1-9": 12.0,
+    "10-19": 9.0,
+    "20-39": 7.0,
+    "40-99": 6.0,
+    "100+": 5.0
+  },
+  "nse_region": 30.9,
+  "nse_pais": 39.9,
   "region": {
     "E": 12.1,
     "D": 36.7,

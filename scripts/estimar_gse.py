@@ -24,7 +24,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import pyreadr
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -32,6 +32,9 @@ import limpiar_censo as l
 
 GRUPOS = ["E", "D", "C3", "C2", "C1b", "C1a", "AB"]
 ABC1, DE = [4, 5, 6], [0, 1]
+# Índice NSE: puntaje de cada grupo, de E = 0 a AB = 100, con distancias iguales.
+# Es una definición de este proyecto, no de AIM. El índice es el promedio de los hogares.
+PUNTAJE = np.arange(7) * 100 / 6
 CASEN = l.RAIZ / "data" / "raw" / "casen"
 MATRIZ = l.RAIZ / "modelo" / "matriz_gse_aim_2023.csv"
 # Límites de ingreso per cápita equivalente del manual, en pesos de noviembre de 2022.
@@ -215,16 +218,22 @@ def distribucion(h: pd.DataFrame, clave: str) -> pd.DataFrame:
     return s.reindex(columns=range(7)).fillna(0)
 
 
-def error_de_area(d: pd.DataFrame, h: pd.DataFrame, x: pd.DataFrame, cols: list[int]) -> float:
+def error_de_area(d: pd.DataFrame, h: pd.DataFrame, x: pd.DataFrame, cols: list[int] | None) -> float:
     """Desviación que comparten hogares vecinos y que su composición no explica (en proporción).
 
     Se ajusta un modelo por hogar y se mide cuánto se parecen los residuos de hogares
     distintos del mismo conglomerado. Es lo que el modelo no puede ver del barrio.
+    Sin grupos, se calcula para el puntaje del índice, en puntos.
     """
     xh = indicadores_casen(d, h, "folio").reindex(h["folio"]).fillna(x.mean())[x.columns]
-    y = h["gse"].isin(cols).to_numpy(float)
-    m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=500)).fit(xh, y > 0)
-    r = pd.DataFrame({"u": h["cod_upm"].to_numpy(), "r": y - m.predict_proba(xh)[:, 1]})
+    if cols is None:
+        y = PUNTAJE[h["gse"].to_numpy(int)]
+        previsto = make_pipeline(StandardScaler(), LinearRegression()).fit(xh, y).predict(xh)
+    else:
+        y = h["gse"].isin(cols).to_numpy(float)
+        m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=500)).fit(xh, y > 0)
+        previsto = m.predict_proba(xh)[:, 1]
+    r = pd.DataFrame({"u": h["cod_upm"].to_numpy(), "r": y - previsto})
     a = r.groupby("u")["r"].agg(["sum", "size", lambda v: (v**2).sum()])
     a.columns = ["s", "n", "s2"]
     pares = (a["n"] * (a["n"] - 1)).sum()
@@ -237,9 +246,16 @@ def resumir(p: np.ndarray, hogares: np.ndarray, clave: pd.Series) -> pd.DataFram
     return q.div(pd.Series(hogares).groupby(clave.to_numpy()).sum(), axis=0)
 
 
-def error_estandar(p, hogares, var_modelo, area: float):
+def puntos(p: np.ndarray, medida: str) -> np.ndarray:
+    """ABC1 y D y E en porcentaje, o el índice NSE en puntos, de cada fila."""
+    if medida == "nse":
+        return p @ PUNTAJE
+    return 100 * p[:, ABC1 if medida == "abc1" else DE].sum(axis=1)
+
+
+def error_estandar(var_hogares, hogares, var_modelo, area: float):
     """Suma el azar de tener pocos hogares, el efecto de barrio y la incertidumbre del modelo."""
-    return np.sqrt(p * (1 - p) / hogares + area**2 + var_modelo)
+    return np.sqrt(var_hogares / hogares + area**2 + var_modelo)
 
 
 def main() -> int:
@@ -290,8 +306,8 @@ def main() -> int:
         q = calibrar(entrenar(x.iloc[i], s[i], n[i])(xm), hog, o / o.sum())
         for k, clave in niveles.items():
             z = q if k == "manzana" else resumir(q, hog, clave).to_numpy()
-            rep[k].append(np.c_[z[:, ABC1].sum(1), z[:, DE].sum(1)].astype("float32"))
-    area = [error_de_area(d, h, x, ABC1), error_de_area(d, h, x, DE)]
+            rep[k].append(np.c_[z[:, ABC1].sum(1), z[:, DE].sum(1), z @ PUNTAJE].astype("float32"))
+    area = [error_de_area(d, h, x, c) for c in (ABC1, DE, None)]
 
     partes = []
     for k, clave in niveles.items():
@@ -310,10 +326,14 @@ def main() -> int:
         var = np.stack(rep[k]).var(axis=0)
         for j, (col, grupos) in enumerate((("abc1", ABC1), ("de", DE))):
             v = q[:, grupos].sum(1)
-            margen = 1.645 * error_estandar(v, hq, var[:, j], area[j])
+            margen = 1.645 * error_estandar(v * (1 - v), hq, var[:, j], area[j])
             r[col] = (100 * v).round(1)
             r[f"{col}_min"] = (100 * (v - margen)).clip(0, 100).round(1)
             r[f"{col}_max"] = (100 * (v + margen)).clip(0, 100).round(1)
+        v = q @ PUNTAJE
+        margen = 1.645 * error_estandar(q @ PUNTAJE**2 - v**2, hq, var[:, 2], area[2])
+        r["nse"] = v.round(1)
+        r["nse_min"], r["nse_max"] = (v - margen).clip(0, 100).round(1), (v + margen).clip(0, 100).round(1)
         partes.append(r)
     r = pd.concat(partes, ignore_index=True)
     r = r[~r["id"].str.startswith("contenedor")]
@@ -330,10 +350,10 @@ def main() -> int:
     directo, tam = distribucion(de_region, "comuna"), de_region.groupby("comuna").size()
     c = tam.index[tam >= 200]
     val = {"comunas_comparadas": len(c), "hogares_casen": len(de_region), "variables": len(x.columns)}
-    for nombre, cols in (("abc1", ABC1), ("de", DE)):
-        a, b = 100 * pc.loc[c, cols].sum(axis=1), 100 * directo.loc[c, cols].sum(axis=1)
+    for nombre in ("abc1", "de", "nse"):
+        a, b = (puntos(t.loc[c].to_numpy(), nombre) for t in (pc, directo))
         val[nombre] = {
-            "error_medio": round(float((a - b).abs().mean()), 1),
+            "error_medio": round(float(np.abs(a - b).mean()), 1),
             "sesgo": round(float((a - b).mean()), 1),
             # Con muy pocas comunas la correlación no dice nada.
             "correlacion": round(float(np.corrcoef(a, b)[0, 1]), 3) if len(c) >= 5 else None,
@@ -343,24 +363,29 @@ def main() -> int:
     peso = obj_upm[es_region].sum(1)
     pr = (pr * peso[:, None]).sum(0) / peso.sum()
     val["sin_ver_la_region"] = {
-        nombre: {"modelo": round(100 * float(pr[cols].sum()), 1),
-                 "casen": round(100 * float(objetivo[cols].sum()), 1)}
-        for nombre, cols in (("abc1", ABC1), ("de", DE))
+        nombre: {"modelo": round(float(puntos(pr[None], nombre)[0]), 1),
+                 "casen": round(float(puntos(objetivo[None], nombre)[0]), 1)}
+        for nombre in ("abc1", "de", "nse")
     }
-    val["error_de_area_pts"] = {"abc1": round(100 * area[0], 1), "de": round(100 * area[1], 1)}
+    val["error_de_area_pts"] = {"abc1": round(100 * area[0], 1), "de": round(100 * area[1], 1), "nse": round(area[2], 1)}
     m = r[r["nivel"] == "manzana"]
-    semi = (m["abc1_max"] - m["abc1_min"]) / 2
-    val["margen_abc1_por_hogares"] = {
-        nombre: round(float(semi[(m["n_hog"] >= a) & (m["n_hog"] < b)].median()), 0)
-        for nombre, a, b in (("1-9", 1, 10), ("10-19", 10, 20), ("20-39", 20, 40),
-                             ("40-99", 40, 100), ("100+", 100, 1e9))
-    }
+    for medida in ("abc1", "nse"):
+        semi = (m[f"{medida}_max"] - m[f"{medida}_min"]) / 2
+        val[f"margen_{medida}_por_hogares"] = {
+            nombre: round(float(semi[(m["n_hog"] >= a) & (m["n_hog"] < b)].median()), 0)
+            for nombre, a, b in (("1-9", 1, 10), ("10-19", 10, 20), ("20-39", 20, 40),
+                                 ("40-99", 40, 100), ("100+", 100, 1e9))
+        }
+    pais = h.groupby("gse")["expr"].sum().reindex(range(7)).to_numpy()
+    val["nse_region"] = round(float(objetivo @ PUNTAJE), 1)
+    val["nse_pais"] = round(float(pais @ PUNTAJE / pais.sum()), 1)
     val["region"] = dict(zip(GRUPOS, (100 * objetivo).round(1).tolist()))
     (l.RAIZ / "modelo" / f"validacion_{l.prefijo()}.json").write_text(
         json.dumps(val, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     rc = (100 * resumir(p, hog, t["CUT"])).set_axis([f"gse_{g}" for g in GRUPOS], axis=1)
     rc["abc1"], rc["de"] = rc.iloc[:, ABC1].sum(axis=1), rc.iloc[:, DE].sum(axis=1)
+    rc["nse"] = rc.iloc[:, :7].to_numpy() @ PUNTAJE / 100
     rc.index.name = "cut"
     rc.round(1).to_csv(l.procesado("gse_comunas.csv"))
     print(json.dumps(val, indent=1, ensure_ascii=False))

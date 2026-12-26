@@ -32,7 +32,7 @@ def comparar(d: pd.DataFrame, partes: int) -> list[dict]:
     """Modelo y Casen en cada parte de la comuna, de menor a mayor ABC1 estimado."""
     parte = d.groupby("comuna")["abc1_modelo"].transform(
         lambda s: pd.qcut(s.rank(method="first"), partes, labels=False))
-    columnas = ["abc1_modelo", "abc1_casen", "de_modelo", "de_casen"]
+    columnas = ["nse_modelo", "nse_casen", "abc1_modelo", "abc1_casen", "de_modelo", "de_casen"]
     return [
         {"parte": int(k) + 1, "conglomerados": len(g), "hogares": int(g["n"].sum()),
          **{c: round(float(np.average(g[c], weights=g["n"])), 1) for c in columnas}}
@@ -53,9 +53,8 @@ def main() -> int:
     p = np.zeros_like(s)
     for otras, estas in GroupKFold(10).split(x, groups=info["comuna"]):
         p[estas] = e.entrenar(x.iloc[otras], s[otras], n[otras])(x.iloc[estas])
-    for nombre, cols in (("abc1", e.ABC1), ("de", e.DE)):
-        info[f"{nombre}_modelo"] = 100 * p[:, cols].sum(axis=1)
-        info[f"{nombre}_casen"] = 100 * s[:, cols].sum(axis=1)
+    for nombre in ("nse", "abc1", "de"):
+        info[f"{nombre}_modelo"], info[f"{nombre}_casen"] = e.puntos(p, nombre), e.puntos(s, nombre)
     r = info[info["region"] == l.REGION]
     r = r.groupby("comuna").filter(lambda g: len(g) >= MIN_CONGLOMERADOS)
     salida = {"comunas": int(r["comuna"].nunique()), "cuartos": comparar(r, 4),
