@@ -95,6 +95,7 @@ El paso 2 se detiene si los totales no coinciden con los que publica el INE. `de
 | `docs/` | [Datos y variables](docs/datos.md), [método y límites](docs/gse.md) y [licencias](docs/licencias.md) |
 | `tests/` | Pruebas automáticas, con datos inventados |
 | `fuentes.toml` | Enlaces oficiales de descarga |
+| `CAMBIOS.md` | Versiones y qué trajo cada una |
 | `controles.toml` | Regiones disponibles y totales oficiales para la cuadratura |
 
 Las bases originales quedan en `data/`, que no se sube al repositorio.
