@@ -80,6 +80,20 @@ def elegir_region(descripcion: str, argv: list[str] | None = None) -> None:
     REGION = p.parse_args(argv).region
 
 
+def comunas_sin_casen() -> list[int]:
+    """Islas lejanas que Casen no encuesta: se muestran sus datos censales, pero no el GSE."""
+    return regiones()[str(REGION)].get("sin_casen", [])
+
+
+def superficie(g: gpd.GeoDataFrame) -> pd.Series:
+    """Hectáreas. Las islas lejanas se miden en su propio huso, no en el del continente."""
+    area = g.geometry.to_crs(CRS_METROS).area / 10_000
+    for cut in comunas_sin_casen():
+        isla = g.geometry[g["cut"].eq(cut)]
+        area.loc[isla.index] = isla.to_crs(isla.to_crs(4326).estimate_utm_crs()).area / 10_000
+    return area
+
+
 def prefijo() -> str:
     return f"r{REGION:02d}"
 
@@ -283,7 +297,7 @@ def main() -> int:
         print(f"ERROR de control: {e}", file=sys.stderr)
         return 1
 
-    hectareas = g.geometry.to_crs(CRS_METROS).area / 10_000
+    hectareas = superficie(g)
     g["hectareas"] = hectareas.round(4)
     g["densidad_hab_ha"] = (g["n_per"] / hectareas).round(1)
     g["escolaridad_18"] = g["escolaridad_18"].where(g["n_per"] > 0)

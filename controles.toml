@@ -17,7 +17,28 @@ n_hog = 121511
 n_vp = 143175
 n_vp_ocupada = 122072
 
-# Personas de La Araucanía: total regional del Censo 2024 publicado en prensa, sin documento del INE a mano.
+[5]
+nombre = "Región de Valparaíso"
+corto = "Región de Valparaíso"
+vista = [[-71.68, -33.09], [-71.42, -32.95]]
+sin_casen = [5201, 5104]  # Isla de Pascua y Juan Fernández: Casen no las encuesta, así que no se estima
+comunas = 38
+n_per = 1896053
+n_hog = 701072
+n_vp = 913524
+n_vp_ocupada = 729193
+
+[8]
+nombre = "Región del Biobío"
+corto = "Región del Biobío"
+vista = [[-73.15, -36.90], [-72.95, -36.72]]
+comunas = 33
+n_per = 1613059
+n_hog = 579170
+n_vp = 660465
+n_vp_ocupada = 585187
+
+# Personas de Valparaíso, Biobío y La Araucanía: total regional del Censo 2024 publicado en prensa, sin documento del INE a mano.
 #   https://www.memo.com.ar/analitica/curiosidades-censo-chile/
 [9]
 nombre = "Región de La Araucanía"

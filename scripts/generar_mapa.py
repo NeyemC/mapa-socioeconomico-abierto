@@ -235,9 +235,17 @@ def main() -> int:
                         "region": region_gse[corto]}
     control = json.loads(l.procesado("control.json").read_text(encoding="utf-8"))
     con_hogares = unidades.loc[unidades["n_hog"].fillna(0) > 0, "n_hog"]
-    x0, y0, x1, y1 = (round(float(v), 3) for v in unidades.total_bounds)
+    def caja(g: gpd.GeoDataFrame) -> list[list[float]]:
+        x0, y0, x1, y1 = (round(float(v), 3) for v in g.total_bounds)
+        return [[x0, y0], [x1, y1]]
+
+    islas = l.comunas_sin_casen()
     meta = {"region": l.REGION, "nombre": oficial["corto"],
-            "limites": [[x0, y0], [x1, y1]], "vista": oficial["vista"],
+            "limites": caja(unidades[~unidades["cut"].isin(islas)]),
+            "limites_con_islas": caja(unidades), "sin_casen": islas,
+            # La comuna incluye islotes lejanos: se va directo a donde vive gente.
+            "vistas_islas": {str(c): caja(unidades[unidades["cut"].eq(c) & (unidades["n_hog"] > 0)]) for c in islas},
+            "vista": oficial["vista"],
             "mediana_hogares": int(con_hogares.median()),
             "pct_sin_manzana": round(100 - control["n_per"]["pct_en_mapa"], 1),
             "comunas_comparadas": validacion["comunas_comparadas"],

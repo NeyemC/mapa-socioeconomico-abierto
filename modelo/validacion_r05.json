@@ -1,0 +1,45 @@
+{
+  "comunas_comparadas": 10,
+  "hogares_casen": 8393,
+  "variables": 17,
+  "abc1": {
+    "error_medio": 2.7,
+    "sesgo": -0.3,
+    "correlacion": 0.933
+  },
+  "de": {
+    "error_medio": 1.6,
+    "sesgo": 1.2,
+    "correlacion": 0.965
+  },
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 20.5,
+      "casen": 19.0
+    },
+    "de": {
+      "modelo": 32.7,
+      "casen": 32.9
+    }
+  },
+  "error_de_area_pts": {
+    "abc1": 3.3,
+    "de": 5.4
+  },
+  "margen_abc1_por_hogares": {
+    "1-9": 14.0,
+    "10-19": 12.0,
+    "20-39": 10.0,
+    "40-99": 8.0,
+    "100+": 7.0
+  },
+  "region": {
+    "E": 5.6,
+    "D": 27.3,
+    "C3": 32.1,
+    "C2": 16.0,
+    "C1b": 8.8,
+    "C1a": 9.0,
+    "AB": 1.2
+  }
+}

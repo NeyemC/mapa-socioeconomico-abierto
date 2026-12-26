@@ -4,6 +4,14 @@
     "nombre": "Región de Tarapacá"
   },
   {
+    "region": 5,
+    "nombre": "Región de Valparaíso"
+  },
+  {
+    "region": 8,
+    "nombre": "Región del Biobío"
+  },
+  {
     "region": 9,
     "nombre": "Región de La Araucanía"
   },

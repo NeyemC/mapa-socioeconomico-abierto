@@ -89,6 +89,23 @@ Es la primera región con mucha población rural: un tercio de sus hogares. El m
 
 En las cinco comunas con 200 hogares encuestados o más, el error medio es de 2,7 puntos en ABC1 y 3,8 en D y E. Ninguna es mayormente rural. En esas, Casen encuestó 136 hogares o menos, así que su estimación se comprueba en conjunto y no una por una.
 
+### Valparaíso y Biobío
+
+| | Valparaíso, mapa / Casen | Biobío, mapa / Casen |
+|---|---:|---:|
+| ABC1, sin ver la región | 20,5 / 19,0 % | 19,7 / 18,0 % |
+| D y E, sin ver la región | 32,7 / 32,9 % | 37,6 / 38,1 % |
+| Error medio en ABC1 por comuna | 2,7 puntos (10 comunas) | 2,0 puntos (9 comunas) |
+| Error medio en D y E por comuna | 1,6 puntos | 2,4 puntos |
+| ABC1, urbano | 19,9 / 19,9 % | 19,7 / 19,7 % |
+| ABC1, rural | 12,5 / 8,3 % | 7,4 / 4,4 % |
+| D y E, urbano | 31,7 / 31,3 % | 35,2 / 35,3 % |
+| D y E, rural | 42,3 / 51,3 % | 56,5 / 61,3 % |
+
+**En las zonas rurales de estas dos regiones el mapa da menos D y E que Casen,** sobre todo en Valparaíso, con 9 puntos menos. En La Araucanía no ocurre. La diferencia no parece venir del modelo: aplicado a los hogares rurales de Casen, da 49,3 % en Valparaíso y 59,6 % en Biobío, cerca de lo observado. Lo que cambia es el perfil de la población: en el campo de Valparaíso, el Censo registra 24,6 % de adultos con educación terciaria y Casen, 16,0 %. Con los datos disponibles no se puede saber cuál de los dos lo describe mejor. El intervalo de Casen, al 95 %, va de 42 a 59 % en Valparaíso y de 57 a 65 % en Biobío.
+
+Casen no encuesta Isla de Pascua ni Juan Fernández. El mapa muestra sus datos del Censo, pero no estima el GSE.
+
 ## Margen de error
 
 Suma el azar de tener pocos hogares, el parecido entre vecinos que el modelo no explica y la incertidumbre de la muestra de Casen (100 réplicas). Margen típico en ABC1 en la Región Metropolitana, al 90 %:
@@ -109,14 +126,14 @@ En grupos de Casen de 3 a 20 hogares, el valor observado cayó dentro del margen
 
 `scripts/revisar_gse.py` busca estimaciones raras, que las pruebas por comuna no detectan porque se diluyen: demasiadas personas por hogar, un ABC1 muy lejos de lo habitual para la escolaridad del lugar, o muy distinto al de las vecinas sin que la escolaridad lo explique. Se creó después de encontrar cárceles mostradas como 100 % ABC1. Aplicado a esa versión, marca los ocho casos con más de 95 % de ABC1 y un recinto colectivo.
 
-En la versión actual marca 31 lugares en la Región Metropolitana, con 283 hogares, 10 en La Araucanía, con 59, y ninguno en Tarapacá. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
+En la versión actual marca 31 lugares en la Región Metropolitana, con 283 hogares, 33 en Valparaíso, con 187, 14 en Biobío, con 114, 10 en La Araucanía, con 59, y ninguno en Tarapacá. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
 
 También se comprobó en Casen, con conglomerados no vistos, que el margen funciona cuando trabaja poca gente: con 2 ocupados o menos, el valor observado cae dentro el 92 % de las veces.
 
 ## Límites
 
 - **No se puede comprobar una manzana en particular.** Lo validado es el método, con grupos de hogares de tamaño parecido y con comunas.
-- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 215 en la Región Metropolitana, 13 en Tarapacá y 52 en La Araucanía. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
+- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 215 en la Región Metropolitana, 131 en Valparaíso, 49 en Biobío, 13 en Tarapacá y 52 en La Araucanía. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
 - **El margen es aproximado.** No incluye posibles errores de la regla de clasificación.
 - **Los extremos se suavizan.** En las comunas con menos ABC1, el modelo tiende a estimar unos puntos de más.
 - **El grupo más probable simplifica demasiado.** Cerca del 60 % de las manzanas queda en C3, y E y C1b casi no aparecen. Conviene leer el reparto completo.

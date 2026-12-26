@@ -260,16 +260,17 @@ def main() -> int:
     t["zona"] = asignar_zona(t)
     t["escolaridad"] = t[l.ESCOLARIDAD]
     # El Censo y Casen miden casi lo mismo; se descuenta la diferencia media regional.
-    unica = pd.Series(0, index=t.index)
+    con_casen = ~t["CUT"].astype(int).isin(l.comunas_sin_casen())
+    unica = pd.Series(0, index=t.index[con_casen])
     brecha = (
-        indicadores_censo(agregar_censo(t, unica)).iloc[0]
+        indicadores_censo(agregar_censo(t[con_casen], unica)).iloc[0]
         - indicadores_casen(d[d["region"] == l.REGION].assign(r=0), de_region.assign(r=0), "r", True).iloc[0]
     )[x.columns]
     hogares_region = t["n_hog"].sum()
     xm = indicadores_censo(t)[x.columns] - brecha
     # Casen no encuesta recintos colectivos. Donde pesan mucho, los datos por persona
     # describen al recinto y no a los pocos hogares de la manzana: no se estima.
-    validas = (t["n_hog"] > 0) & xm.notna().all(axis=1) & ~l.es_colectiva(t)
+    validas = (t["n_hog"] > 0) & xm.notna().all(axis=1) & ~l.es_colectiva(t) & con_casen
     t, xm = t[validas].reset_index(drop=True), xm[validas].reset_index(drop=True)
     hog = t["n_hog"].to_numpy()
 

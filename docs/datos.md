@@ -1,6 +1,6 @@
 # Datos
 
-Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá y `r09_` para La Araucanía.
+Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá, `r05_` para Valparaíso, `r08_` para Biobío y `r09_` para La Araucanía.
 
 ## Datos limpios del Censo
 
@@ -21,6 +21,20 @@ Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). 
 | Hogares | 121.511 | 117.717 | 3.794 | 0 |
 | Viviendas particulares | 143.175 | 139.405 | 3.770 | 0 |
 | Viviendas particulares ocupadas | 122.072 | 118.328 | 3.744 | 0 |
+
+| Valparaíso | INE | En el mapa | Sin manzana asignada | Diferencia |
+|---|---:|---:|---:|---:|
+| Personas | 1.896.053 | 1.866.910 | 29.143 | 0 |
+| Hogares | 701.072 | 690.046 | 11.026 | 0 |
+| Viviendas particulares | 913.524 | 902.542 | 10.982 | 0 |
+| Viviendas particulares ocupadas | 729.193 | 718.254 | 10.939 | 0 |
+
+| Biobío | INE | En el mapa | Sin manzana asignada | Diferencia |
+|---|---:|---:|---:|---:|
+| Personas | 1.613.059 | 1.606.060 | 6.999 | 0 |
+| Hogares | 579.170 | 576.625 | 2.545 | 0 |
+| Viviendas particulares | 660.465 | 657.936 | 2.529 | 0 |
+| Viviendas particulares ocupadas | 585.187 | 582.662 | 2.525 | 0 |
 
 | La Araucanía | INE | En el mapa | Sin manzana asignada | Diferencia |
 |---|---:|---:|---:|---:|

@@ -1,0 +1,161 @@
+{
+  "region": 8,
+  "nombre": "Región del Biobío",
+  "limites": [
+    [
+      -73.961,
+      -38.493
+    ],
+    [
+      -70.983,
+      -36.443
+    ]
+  ],
+  "limites_con_islas": [
+    [
+      -73.961,
+      -38.493
+    ],
+    [
+      -70.983,
+      -36.443
+    ]
+  ],
+  "sin_casen": [],
+  "vistas_islas": {},
+  "vista": [
+    [
+      -73.15,
+      -36.9
+    ],
+    [
+      -72.95,
+      -36.72
+    ]
+  ],
+  "mediana_hogares": 19,
+  "pct_sin_manzana": 0.4,
+  "comunas_comparadas": 9,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 19.7,
+      "casen": 18.0
+    },
+    "de": {
+      "modelo": 37.6,
+      "casen": 38.1
+    }
+  },
+  "zoom_manzanas": 12,
+  "hogares_region": 579170,
+  "errores": {
+    "abc": 2.0,
+    "de": 2.4
+  },
+  "margenes": {
+    "1-9": 12,
+    "10-19": 10,
+    "20-39": 8,
+    "40-99": 7,
+    "100+": 7
+  },
+  "grupos_region": [
+    6.6,
+    31.5,
+    29.7,
+    14.2,
+    7.8,
+    8.6,
+    1.6
+  ],
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 11.9
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 28.6
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 22.6
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 64.4
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 4.0
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 19.7
+    },
+    "abc": {
+      "columna": "abc1",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        35.0,
+        70.0
+      ],
+      "region": 18.0
+    },
+    "de": {
+      "columna": "de",
+      "cortes": [
+        10.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 38.1
+    }
+  }
+}

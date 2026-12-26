@@ -146,7 +146,7 @@ function bloqueGse(p, c) {
   const caja = crear("section", null, "gse"), d = leerGse(p);
   caja.append(crear("h3", "Grupos socioeconómicos (estimado)"));
   if (!d) {
-    caja.append(crear("p", p.col ? "Sin estimación, porque los datos del Censo describen en buena parte al recinto y no a los hogares." : "Sin estimación: faltan datos del Censo.", "ayuda"));
+    caja.append(crear("p", meta.sin_casen.includes(p.cut) ? "Sin estimación: la encuesta Casen no se hace en esta comuna y no hay cómo comprobar el resultado." : p.col ? "Sin estimación, porque los datos del Censo describen en buena parte al recinto y no a los hogares." : "Sin estimación: faltan datos del Censo.", "ayuda"));
     return caja;
   }
   const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), enc = crear("tr"), max = Math.max(...d.slice(0, 7));
@@ -231,6 +231,7 @@ function elegir(nueva) {
 function irAComuna(cut) {
   const f = comunas.features.find((x) => x.properties.cut === cut);
   if (!f) return mapa.fitBounds(meta.limites, { padding: 20 });
+  if (meta.vistas_islas[cut]) return mapa.fitBounds(meta.vistas_islas[cut], { padding: 30 });
   const b = new maplibregl.LngLatBounds();
   for (const [x, y] of f.geometry.coordinates.flat(f.geometry.type === "Polygon" ? 1 : 2)) b.extend([x, y]);
   mapa.fitBounds(b, { padding: 30 });
@@ -302,12 +303,12 @@ function armarTabla() {
       b.style.cssText = "min-height:0;border:0;padding:0;background:none";
       th.append(b);
     }
-    tr.append(th, ...cols.slice(1).map((k) => crear("td", k === "hog" ? nf.format(d[k]) : nf1.format(d[k]))));
+    tr.append(th, ...cols.slice(1).map((k) => crear("td", d[k] == null ? "s/d" : k === "hog" ? nf.format(d[k]) : nf1.format(d[k]))));
     return tr;
   };
   const pintar = () => {
     const filas = [...porCut.values()].sort((a, b) =>
-      (orden === "comuna" ? a.comuna.localeCompare(b.comuna, "es") : a[orden] - b[orden]) * (desc ? -1 : 1));
+      (a[orden] == null) - (b[orden] == null) || (orden === "comuna" ? a.comuna.localeCompare(b.comuna, "es") : a[orden] - b[orden]) * (desc ? -1 : 1));
     const region = { comuna: meta.nombre, hog: meta.hogares_region };
     for (const k of cols.slice(2)) region[k] = meta.capas[k].region;
     cuerpo.replaceChildren(fila(region, true), ...filas.map((d) => fila(d)));
@@ -386,7 +387,7 @@ function escribirTextos() {
   const n = meta.comunas_comparadas, s = meta.sin_ver_la_region;
   const errores = `${nf1.format(meta.errores.abc)} puntos en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
   $("#validacion").textContent = n >= 5
-    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.`
+    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n - meta.sin_casen.length}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.${meta.sin_casen.length ? ` En ${meta.sin_casen.map((c) => porCut.get(c).comuna).join(" y ")} no hay encuesta Casen, así que no se estima.` : ""}`
     : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.`;
   $("#mar-min").textContent = meta.margenes["100+"];
   $("#mar-max").textContent = meta.margenes["1-9"];
@@ -433,7 +434,7 @@ async function iniciar() {
     hash: "m",
     bounds: meta.vista,
     minZoom: 7, maxZoom: 18,
-    maxBounds: [[meta.limites[0][0] - 1.5, meta.limites[0][1] - 1], [meta.limites[1][0] + 1.5, meta.limites[1][1] + 1]],
+    maxBounds: [[meta.limites_con_islas[0][0] - 1.5, meta.limites_con_islas[0][1] - 1], [meta.limites_con_islas[1][0] + 1.5, meta.limites_con_islas[1][1] + 1]],
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     attributionControl: false,
     style: {

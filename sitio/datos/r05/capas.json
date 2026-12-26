@@ -1,0 +1,185 @@
+{
+  "region": 5,
+  "nombre": "Región de Valparaíso",
+  "limites": [
+    [
+      -71.839,
+      -33.956
+    ],
+    [
+      -69.989,
+      -32.021
+    ]
+  ],
+  "limites_con_islas": [
+    [
+      -109.45,
+      -33.956
+    ],
+    [
+      -69.989,
+      -27.055
+    ]
+  ],
+  "sin_casen": [
+    5201,
+    5104
+  ],
+  "vistas_islas": {
+    "5201": [
+      [
+        -109.45,
+        -27.197
+      ],
+      [
+        -109.272,
+        -27.055
+      ]
+    ],
+    "5104": [
+      [
+        -80.837,
+        -33.815
+      ],
+      [
+        -78.769,
+        -33.606
+      ]
+    ]
+  },
+  "vista": [
+    [
+      -71.68,
+      -33.09
+    ],
+    [
+      -71.42,
+      -32.95
+    ]
+  ],
+  "mediana_hogares": 17,
+  "pct_sin_manzana": 1.5,
+  "comunas_comparadas": 10,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 20.5,
+      "casen": 19.0
+    },
+    "de": {
+      "modelo": 32.7,
+      "casen": 32.9
+    }
+  },
+  "zoom_manzanas": 12,
+  "hogares_region": 701072,
+  "errores": {
+    "abc": 2.7,
+    "de": 1.6
+  },
+  "margenes": {
+    "1-9": 14,
+    "10-19": 12,
+    "20-39": 10,
+    "40-99": 8,
+    "100+": 7
+  },
+  "grupos_region": [
+    5.6,
+    27.3,
+    32.1,
+    16.0,
+    8.8,
+    9.0,
+    1.2
+  ],
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 12.3
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 30.6
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 22.4
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 64.5
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 3.4
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 24.5
+    },
+    "abc": {
+      "columna": "abc1",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        35.0,
+        70.0
+      ],
+      "region": 19.0
+    },
+    "de": {
+      "columna": "de",
+      "cortes": [
+        10.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 32.9
+    }
+  }
+}
