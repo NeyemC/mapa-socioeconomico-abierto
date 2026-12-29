@@ -12,9 +12,10 @@ const CAPAS = {
   hac: { corto: "Hacinamiento", titulo: "Viviendas hacinadas", nota: "Sobre viviendas ocupadas con moradores presentes", unidad: " %" },
   arr: { corto: "Arriendo", titulo: "Hogares que arriendan", nota: "Con o sin contrato, sobre el total de hogares", unidad: " %" },
 };
-const COLORES = ["#f4dacd", "#e6b9b4", "#d18f97", "#b3627c", "#8a3a60", "#561c45"];
+/* Los colores están en estilo.css, una vez por tema. */
+const COLORES = [0, 1, 2, 3, 4, 5].map((i) => `c${i}`);
 const GRUPOS = ["E", "D", "C3", "C2", "C1b", "C1a", "AB"];
-const COLORES_GSE = ["#f4dacd", "#e6b9b4", "#d18f97", "#b3627c", "#a04a6c", "#7d2f58", "#561c45"];
+const COLORES_GSE = GRUPOS.map((_, i) => `g${i}`);
 const OBSERVADAS = Object.keys(CAPAS).filter((k) => !CAPAS[k].estimada);
 /* Nombres de calles: capa externa y opcional. Si falla, el mapa sigue funcionando. */
 const CALLES = {
@@ -29,6 +30,8 @@ const CALLES = {
 };
 
 const $ = (s) => document.querySelector(s);
+const raiz = document.documentElement;
+const tono = (nombre) => getComputedStyle(raiz).getPropertyValue(`--${nombre}`).trim();
 const nf = new Intl.NumberFormat("es-CL");
 const nf1 = new Intl.NumberFormat("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const valor = (v, k) => (v == null ? "Sin dato" : nf1.format(v) + CAPAS[k].unidad);
@@ -72,10 +75,10 @@ async function abrirTeselas(protocolo, nombre) {
   }
 }
 
-const colorDe = (k) => CAPAS[k].categoria ? ["match", ["get", k], ...COLORES_GSE.flatMap((c, i) => [i, c]), "#ffffff"] : [
+const colorDe = (k) => CAPAS[k].categoria ? ["match", ["get", k], ...COLORES_GSE.flatMap((c, i) => [i, tono(c)]), tono("sin")] : [
   "case", ["==", ["typeof", ["get", k]], "number"],
-  ["step", ["get", k], COLORES[0], ...meta.capas[k].cortes.flatMap((c, i) => [c, COLORES[i + 1]])],
-  "#ffffff",
+  ["step", ["get", k], tono(COLORES[0]), ...meta.capas[k].cortes.flatMap((c, i) => [c, tono(COLORES[i + 1])])],
+  tono("sin"),
 ];
 const OPACIDAD = ["case", ["==", ["get", "poc"], 1], 0.4, 1];
 
@@ -87,7 +90,7 @@ function pintarLeyenda() {
     $("#ley-nota").textContent = `${nota}.`;
     $("#ley-colores").replaceChildren(...GRUPOS.map((g, i) => {
       const li = crear("li"), muestra = crear("i");
-      muestra.style.background = COLORES_GSE[i];
+      muestra.style.background = `var(--${COLORES_GSE[i]})`;
       li.append(muestra, g);
       return li;
     }));
@@ -99,7 +102,7 @@ function pintarLeyenda() {
   const f = (n) => new Intl.NumberFormat("es-CL").format(n);
   $("#ley-colores").replaceChildren(...COLORES.map((color, i) => {
     const li = crear("li"), muestra = crear("i");
-    muestra.style.background = color;
+    muestra.style.background = `var(--${color})`;
     const texto = i === 0 ? `< ${f(cortes[0])}` : i === 5 ? `${f(cortes[4])} +` : `${f(cortes[i - 1])}`;
     li.append(muestra, texto);
     li.title = i === 0 ? `Menos de ${f(cortes[0])}` : i === 5 ? `${f(cortes[4])} o más` : `De ${f(cortes[i - 1])} a menos de ${f(cortes[i])}`;
@@ -178,7 +181,7 @@ function bloqueGse(p, c) {
   th.append(enc);
   for (let i = 6; i >= 0; i--) {
     const tr = crear("tr"), celda = crear("td", null, "barra"), barra = crear("i"), com = c[`gse_${GRUPOS[i]}`];
-    barra.style.cssText = `width:${(100 * d[i]) / max}%;background:${COLORES_GSE[i]}`;
+    barra.style.cssText = `width:${(100 * d[i]) / max}%;background:var(--${COLORES_GSE[i]})`;
     celda.append(barra);
     tr.append(crear("th", GRUPOS[i]), celda, crear("td", `${nf1.format(d[i])} %`), crear("td", com == null ? "s/d" : `${nf1.format(com)} %`), crear("td", `${nf1.format(meta.grupos_region[i])} %`));
     tb.append(tr);
@@ -366,7 +369,7 @@ function armarCalles() {
         "symbol-placement": "line", "symbol-spacing": 320, "text-field": ["get", "name"],
         "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], desde, tam, 17, tam + 3],
       },
-      paint: { "text-color": "#26231d", "text-halo-color": "#ffffff", "text-halo-width": 1.6 },
+      paint: { "text-color": tono("tinta"), "text-halo-color": tono("halo"), "text-halo-width": 1.6 },
     });
   }
   mapa.on("sourcedata", (e) => {
@@ -419,7 +422,42 @@ function escribirTextos() {
   $("#sin-manzana").textContent = nf1.format(meta.pct_sin_manzana);
 }
 
+/* --- Tema claro u oscuro --- */
+function repintar() {
+  const poner = (id, propiedad, nombre) => mapa.getLayer(id) && mapa.setPaintProperty(id, propiedad, tono(nombre));
+  poner("fondo", "background-color", "fondo-mapa");
+  poner("comunas-fondo", "fill-color", "sin");
+  poner("comunas", "line-color", "tinta");
+  poner("zonas-borde", "line-color", "borde-zona");
+  poner("manzanas-borde", "line-color", "borde-manzana");
+  for (const s of ["zonas", "manzanas"]) {
+    mapa.setPaintProperty(s, "fill-color", colorDe(capa));
+    poner(`${s}-elegida`, "line-color", "elegida");
+  }
+  for (const { id } of CALLES.niveles) {
+    poner(id, "text-color", "tinta");
+    poner(id, "text-halo-color", "halo");
+  }
+}
+const oscuro = () => raiz.dataset.tema === "oscuro";
+function ponerTema(tema) {
+  raiz.dataset.tema = tema;
+  $("#tema").textContent = oscuro() ? "Tema claro" : "Tema oscuro";
+  if (mapa?.getLayer("manzanas")) repintar();
+}
+function armarTema() {
+  const guardado = () => { try { return localStorage.getItem("socioeconomico-tema"); } catch { return null; } };
+  ponerTema(raiz.dataset.tema);
+  $("#tema").onclick = () => {
+    ponerTema(oscuro() ? "claro" : "oscuro");
+    try { localStorage.setItem("socioeconomico-tema", raiz.dataset.tema); } catch { /* sin almacenamiento, dura lo que la visita */ }
+  };
+  // Mientras la persona no elija, sigue al equipo.
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => { if (!guardado()) ponerTema(e.matches ? "oscuro" : "claro"); });
+}
+
 async function iniciar() {
+  armarTema();
   const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u}: ${r.status}`))));
   avisar("Cargando el mapa");
   const protocolo = new pmtiles.Protocol();
@@ -452,7 +490,7 @@ async function iniciar() {
 
   const relleno = (s) => ({ id: s, type: "fill", source: s, "source-layer": s, paint: { "fill-color": colorDe(capa), "fill-opacity": OPACIDAD, "fill-antialias": false } });
   const borde = (s, sufijo, paint, extra = {}) => ({ id: `${s}-${sufijo}`, type: "line", source: s, "source-layer": s, paint, ...extra });
-  const marca = { "line-color": "#111111", "line-width": 2.5 };
+  const marca = { "line-color": tono("elegida"), "line-width": 2.5 };
   mapa = new maplibregl.Map({
     container: "mapa",
     hash: "m",
@@ -470,14 +508,14 @@ async function iniciar() {
         comunas: { type: "geojson", data: comunas },
       },
       layers: [
-        { id: "fondo", type: "background", paint: { "background-color": "#e4e8e6" } },
+        { id: "fondo", type: "background", paint: { "background-color": tono("fondo-mapa") } },
         // Lo que el INE no asigna a ninguna entidad se ve como "Sin dato".
-        { id: "comunas-fondo", type: "fill", source: "comunas", maxzoom: meta.zoom_manzanas, paint: { "fill-color": "#ffffff", "fill-antialias": false } },
+        { id: "comunas-fondo", type: "fill", source: "comunas", maxzoom: meta.zoom_manzanas, paint: { "fill-color": tono("sin"), "fill-antialias": false } },
         { ...relleno("zonas"), maxzoom: meta.zoom_manzanas },
-        borde("zonas", "borde", { "line-color": "#ffffff", "line-width": 0.4, "line-opacity": 0.6 }, { maxzoom: meta.zoom_manzanas }),
+        borde("zonas", "borde", { "line-color": tono("borde-zona"), "line-width": 0.4, "line-opacity": 0.6 }, { maxzoom: meta.zoom_manzanas }),
         { ...relleno("manzanas"), minzoom: meta.zoom_manzanas },
-        borde("manzanas", "borde", { "line-color": "#aaa493", "line-width": 0.5, "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0, 15, 0.8] }, { minzoom: 13 }),
-        { id: "comunas", type: "line", source: "comunas", paint: { "line-color": "#26231d", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 13, 2], "line-opacity": 0.75 } },
+        borde("manzanas", "borde", { "line-color": tono("borde-manzana"), "line-width": 0.5, "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0, 15, 0.8] }, { minzoom: 13 }),
+        { id: "comunas", type: "line", source: "comunas", paint: { "line-color": tono("tinta"), "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 13, 2], "line-opacity": 0.75 } },
         borde("zonas", "elegida", marca, { maxzoom: meta.zoom_manzanas, filter: ["==", ["get", "id"], ""] }),
         borde("manzanas", "elegida", marca, { minzoom: meta.zoom_manzanas, filter: ["==", ["get", "id"], ""] }),
       ],
@@ -501,6 +539,7 @@ async function iniciar() {
     avisar("No se pudo cargar una parte del mapa. Recarga la página", true);
   });
   await new Promise((ok) => mapa.once("load", ok));
+  repintar(); // por si el tema cambió mientras cargaba
   rotulo();
   mapa.on("zoomend", rotulo);
   armarCalles();

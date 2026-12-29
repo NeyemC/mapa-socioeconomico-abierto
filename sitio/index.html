@@ -8,9 +8,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23561c45%27 d=%27M1 1h6v6H1z%27/%3E%3Cpath fill=%27%23b3627c%27 d=%27M9 1h6v6H9zM1 9h6v6H1z%27/%3E%3Cpath fill=%27%23e6b9b4%27 d=%27M9 9h6v6H9z%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="estilo.css">
+<script>
+  // Antes de pintar, para que la página no parpadee: el tema elegido o, si no hay, el del equipo.
+  {
+    let tema = null;
+    try { tema = localStorage.getItem("socioeconomico-tema"); } catch {}
+    document.documentElement.dataset.tema = tema ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro");
+  }
+</script>
 </head>
 <body>
 <main id="mapa" aria-label="Mapa"></main>
+<button type="button" id="tema">Tema oscuro</button>
 
 <aside id="panel">
   <header>
