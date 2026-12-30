@@ -1,6 +1,6 @@
 # Datos
 
-Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá, `r05_` para Valparaíso, `r08_` para Biobío y `r09_` para La Araucanía.
+Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá, `r05_` para Valparaíso, `r08_` para Biobío, `r09_` para La Araucanía y `r11_` para Aysén.
 
 ## Datos limpios del Censo
 
@@ -21,6 +21,15 @@ Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). 
 | Hogares | 121.511 | 117.717 | 3.794 | 0 |
 | Viviendas particulares | 143.175 | 139.405 | 3.770 | 0 |
 | Viviendas particulares ocupadas | 122.072 | 118.328 | 3.744 | 0 |
+
+| Aysén | INE | En el mapa | Sin manzana asignada | Diferencia |
+|---|---:|---:|---:|---:|
+| Personas | 100.745 | 98.351 | 2.394 | 0 |
+| Hogares | 39.964 | 39.084 | 880 | 0 |
+| Viviendas particulares | 52.208 | 51.330 | 878 | 0 |
+| Viviendas particulares ocupadas | 42.610 | 41.732 | 878 | 0 |
+
+En Aysén, los límites comunales se dibujan con menos detalle y sin los islotes de menos de 0,25 km², porque los canales tienen casi 10.000 islas. Las manzanas y entidades no cambian.
 
 | Valparaíso | INE | En el mapa | Sin manzana asignada | Diferencia |
 |---|---:|---:|---:|---:|

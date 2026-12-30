@@ -43,6 +43,14 @@ archivo = "cartografia_censo2024_R08.zip"
 mb = 43.6
 extraer = true
 
+[censo_cartografia_aysen]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Aysén (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R11.zip"
+archivo = "cartografia_censo2024_R11.zip"
+mb = 72.4
+extraer = true
+
 [censo_manzana]
 grupo = "censo"
 descripcion = "Base manzana-entidad Censo 2024, todo el país (csv)"

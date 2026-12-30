@@ -1,0 +1,121 @@
+{
+ "comunas": 2,
+ "cuartos": [
+  {
+   "parte": 1,
+   "conglomerados": 38,
+   "hogares": 361,
+   "nse_modelo": 26.1,
+   "nse_casen": 27.8,
+   "abc1_modelo": 4.6,
+   "abc1_casen": 4.5,
+   "de_modelo": 52.9,
+   "de_casen": 48.6
+  },
+  {
+   "parte": 2,
+   "conglomerados": 37,
+   "hogares": 367,
+   "nse_modelo": 31.9,
+   "nse_casen": 36.7,
+   "abc1_modelo": 10.2,
+   "abc1_casen": 17.9,
+   "de_modelo": 41.2,
+   "de_casen": 32.8
+  },
+  {
+   "parte": 3,
+   "conglomerados": 36,
+   "hogares": 348,
+   "nse_modelo": 40.5,
+   "nse_casen": 44.3,
+   "abc1_modelo": 21.0,
+   "abc1_casen": 27.8,
+   "de_modelo": 26.4,
+   "de_casen": 24.6
+  },
+  {
+   "parte": 4,
+   "conglomerados": 37,
+   "hogares": 349,
+   "nse_modelo": 54.6,
+   "nse_casen": 56.7,
+   "abc1_modelo": 45.4,
+   "abc1_casen": 47.9,
+   "de_modelo": 13.4,
+   "de_casen": 13.8
+  }
+ ],
+ "tercios_por_comuna": {
+  "11101": [
+   {
+    "parte": 1,
+    "conglomerados": 35,
+    "hogares": 354,
+    "nse_modelo": 27.0,
+    "nse_casen": 29.1,
+    "abc1_modelo": 5.4,
+    "abc1_casen": 6.7,
+    "de_modelo": 51.0,
+    "de_casen": 43.5
+   },
+   {
+    "parte": 2,
+    "conglomerados": 35,
+    "hogares": 351,
+    "nse_modelo": 37.4,
+    "nse_casen": 42.2,
+    "abc1_modelo": 16.3,
+    "abc1_casen": 26.1,
+    "de_modelo": 30.3,
+    "de_casen": 28.6
+   },
+   {
+    "parte": 3,
+    "conglomerados": 35,
+    "hogares": 333,
+    "nse_modelo": 56.2,
+    "nse_casen": 59.0,
+    "abc1_modelo": 48.3,
+    "abc1_casen": 50.6,
+    "de_modelo": 12.1,
+    "de_casen": 10.0
+   }
+  ],
+  "11201": [
+   {
+    "parte": 1,
+    "conglomerados": 15,
+    "hogares": 132,
+    "nse_modelo": 26.6,
+    "nse_casen": 30.8,
+    "abc1_modelo": 5.2,
+    "abc1_casen": 7.3,
+    "de_modelo": 52.7,
+    "de_casen": 44.9
+   },
+   {
+    "parte": 2,
+    "conglomerados": 14,
+    "hogares": 124,
+    "nse_modelo": 32.2,
+    "nse_casen": 34.8,
+    "abc1_modelo": 10.6,
+    "abc1_casen": 15.5,
+    "de_modelo": 40.6,
+    "de_casen": 36.4
+   },
+   {
+    "parte": 3,
+    "conglomerados": 14,
+    "hogares": 131,
+    "nse_modelo": 40.9,
+    "nse_casen": 42.1,
+    "abc1_modelo": 21.4,
+    "abc1_casen": 25.8,
+    "de_modelo": 25.8,
+    "de_casen": 29.2
+   }
+  ]
+ }
+}

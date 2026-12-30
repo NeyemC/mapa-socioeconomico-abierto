@@ -81,14 +81,19 @@ def elegir_region(descripcion: str, argv: list[str] | None = None) -> None:
 
 
 def comunas_sin_casen() -> list[int]:
-    """Islas lejanas que Casen no encuesta: se muestran sus datos censales, pero no el GSE."""
+    """Comunas que Casen no encuesta: se muestran sus datos censales, pero no el GSE."""
     return regiones()[str(REGION)].get("sin_casen", [])
+
+
+def islas_lejanas() -> list[int]:
+    """Comunas tan lejos del continente que quedan fuera de la vista general."""
+    return regiones()[str(REGION)].get("islas_lejanas", [])
 
 
 def superficie(g: gpd.GeoDataFrame) -> pd.Series:
     """Hectáreas. Las islas lejanas se miden en su propio huso, no en el del continente."""
     area = g.geometry.to_crs(CRS_METROS).area / 10_000
-    for cut in comunas_sin_casen():
+    for cut in islas_lejanas():
         isla = g.geometry[g["cut"].eq(cut)]
         area.loc[isla.index] = isla.to_crs(isla.to_crs(4326).estimate_utm_crs()).area / 10_000
     return area

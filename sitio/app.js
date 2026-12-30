@@ -411,11 +411,20 @@ function escribirTextos() {
   $("#mapa").setAttribute("aria-label", `Mapa de la ${meta.nombre}`);
   $("#titulo-region").textContent = `${meta.nombre}, Censo y Casen 2024`;
   $("#codigo").placeholder = meta.region === 13 ? "13118041004034" : `Ej.: ${[...porCut.keys()].sort()[0]}…`;
+  if (meta.colaboracion) {
+    const a = crear("a", meta.colaboracion.nombre);
+    a.href = meta.colaboracion.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    $("#colaboracion").append(`${meta.nombre.replace("Región de ", "")}, con la colaboración de `, a);
+    $("#colaboracion").hidden = false;
+  }
   const n = meta.comunas_comparadas, s = meta.sin_ver_la_region;
+  const sinCasen = meta.sin_casen.length ? ` En ${meta.sin_casen.map((c) => porCut.get(c).comuna).join(" y ")} no hay encuesta Casen, así que no se estima.` : "";
   const errores = `${nf1.format(meta.errores.nse)} puntos en el índice, ${nf1.format(meta.errores.abc)} en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
   $("#validacion").textContent = n >= 5
-    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n - meta.sin_casen.length}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.${meta.sin_casen.length ? ` En ${meta.sin_casen.map((c) => porCut.get(c).comuna).join(" y ")} no hay encuesta Casen, así que no se estima.` : ""}`
-    : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.nse.modelo)} puntos en el índice, contra ${nf1.format(s.nse.casen)} en Casen; ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.`;
+    ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n - meta.sin_casen.length}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.${sinCasen}`
+    : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.nse.modelo)} puntos en el índice, contra ${nf1.format(s.nse.casen)} en Casen; ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.${sinCasen}`;
   $("#mar-min").textContent = meta.margenes_nse["100+"];
   $("#mar-max").textContent = meta.margenes_nse["1-9"];
   $("#mediana").textContent = meta.mediana_hogares;
@@ -491,12 +500,14 @@ async function iniciar() {
   const relleno = (s) => ({ id: s, type: "fill", source: s, "source-layer": s, paint: { "fill-color": colorDe(capa), "fill-opacity": OPACIDAD, "fill-antialias": false } });
   const borde = (s, sufijo, paint, extra = {}) => ({ id: `${s}-${sufijo}`, type: "line", source: s, "source-layer": s, paint, ...extra });
   const marca = { "line-color": tono("elegida"), "line-width": 2.5 };
+  // Una región muy alta necesita más espacio a los lados para verse entera.
+  const holgura = meta.zoom_minimo < 7 ? [9, 3] : [1.5, 1];
   mapa = new maplibregl.Map({
     container: "mapa",
     hash: "m",
     bounds: meta.vista,
-    minZoom: 7, maxZoom: 18,
-    maxBounds: [[meta.limites_con_islas[0][0] - 1.5, meta.limites_con_islas[0][1] - 1], [meta.limites_con_islas[1][0] + 1.5, meta.limites_con_islas[1][1] + 1]],
+    minZoom: meta.zoom_minimo, maxZoom: 18,
+    maxBounds: [[meta.limites_con_islas[0][0] - holgura[0], meta.limites_con_islas[0][1] - holgura[1]], [meta.limites_con_islas[1][0] + holgura[0], meta.limites_con_islas[1][1] + holgura[1]]],
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     attributionControl: false,
     style: {

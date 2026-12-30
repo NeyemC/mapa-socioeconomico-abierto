@@ -23,6 +23,7 @@
   ],
   "sin_casen": [],
   "vistas_islas": {},
+  "colaboracion": null,
   "vista": [
     [
       -73.15,
@@ -50,6 +51,7 @@
       "casen": 36.2
     }
   },
+  "zoom_minimo": 7,
   "zoom_manzanas": 12,
   "hogares_region": 579170,
   "errores": {

@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.1 (29 de diciembre de 2026)
+
+- Aysén, con la colaboración de [Pablo Caro Mansilla](https://www.linkedin.com/in/pablo-caro-mansilla-989490120/), que replicó la metodología de forma independiente y llegó al mismo resultado.
+- Guaitecas y O'Higgins muestran datos del Censo, pero no el GSE, porque Casen no las encuesta.
+
 ## 2.0 (26 de diciembre de 2026)
 
 - **Índice NSE:** un puntaje de 0 a 100 que resume los siete grupos de cada lugar. Es la capa principal y tiene su propio margen de error.

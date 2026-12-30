@@ -47,6 +47,7 @@
       ]
     ]
   },
+  "colaboracion": null,
   "vista": [
     [
       -71.68,
@@ -74,6 +75,7 @@
       "casen": 37.8
     }
   },
+  "zoom_minimo": 7,
   "zoom_manzanas": 12,
   "hogares_region": 701072,
   "errores": {

@@ -165,7 +165,12 @@ def escribir_comunas() -> pd.Series:
     valores = valores.join(gse)
     g = limites.to_crs(l.CRS_METROS)
     # Simplifica todo junto para que los límites vecinos sigan calzando.
-    g["geometry"] = shapely.set_precision(shapely.coverage_simplify(g.geometry.values, 25), 1)
+    opciones = l.regiones()[str(l.REGION)].get("simplificar", {})
+    g["geometry"] = shapely.set_precision(
+        shapely.coverage_simplify(g.geometry.values, opciones.get("metros", 25)), 1)
+    if "islote_km2" in opciones:  # solo en la línea del límite; las entidades se conservan
+        partes = g.explode(index_parts=False)
+        g = partes[partes.area > opciones["islote_km2"] * 1e6].dissolve("CUT").reset_index()
     puntos = g.geometry.representative_point().to_crs(4326)
     g = g.to_crs(4326).join(valores, on="CUT")
     g["lon"], g["lat"] = puntos.x.round(5), puntos.y.round(5)
@@ -241,17 +246,19 @@ def main() -> int:
         x0, y0, x1, y1 = (round(float(v), 3) for v in g.total_bounds)
         return [[x0, y0], [x1, y1]]
 
-    islas = l.comunas_sin_casen()
+    islas = l.islas_lejanas()
     meta = {"region": l.REGION, "nombre": oficial["corto"],
             "limites": caja(unidades[~unidades["cut"].isin(islas)]),
-            "limites_con_islas": caja(unidades), "sin_casen": islas,
+            "limites_con_islas": caja(unidades), "sin_casen": l.comunas_sin_casen(),
             # La comuna incluye islotes lejanos: se va directo a donde vive gente.
             "vistas_islas": {str(c): caja(unidades[unidades["cut"].eq(c) & (unidades["n_hog"] > 0)]) for c in islas},
+            "colaboracion": oficial.get("colaboracion"),
             "vista": oficial["vista"],
             "mediana_hogares": int(con_hogares.median()),
             "pct_sin_manzana": round(100 - control["n_per"]["pct_en_mapa"], 1),
             "comunas_comparadas": validacion["comunas_comparadas"],
             "sin_ver_la_region": validacion["sin_ver_la_region"],
+            "zoom_minimo": oficial.get("zoom_minimo", 7),
             "zoom_manzanas": ZOOM_MANZANAS, "hogares_region": int(region["n_hog"]),
             "errores": {k: validacion[v]["error_medio"] for k, v in (("nse", "nse"), ("abc", "abc1"), ("de", "de"))},
             "margenes": {k: int(v) for k, v in validacion["margen_abc1_por_hogares"].items()},
@@ -262,7 +269,7 @@ def main() -> int:
         json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     escribir_codigos(unidades, lejana)
-    escribir_teselas(preparar(lejana, por_zona), "zonas", 7, ZOOM_MANZANAS - 1)
+    escribir_teselas(preparar(lejana, por_zona), "zonas", oficial.get("zoom_minimo", 7), ZOOM_MANZANAS - 1)
     escribir_teselas(preparar(unidades, por_manzana), "manzanas", ZOOM_MANZANAS, ZOOM_MAXIMO)
     escribir_regiones()
     for ruta in sorted(SALIDA.iterdir()):

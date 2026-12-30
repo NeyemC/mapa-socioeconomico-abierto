@@ -16,6 +16,10 @@
     "nombre": "Región de La Araucanía"
   },
   {
+    "region": 11,
+    "nombre": "Región de Aysén"
+  },
+  {
     "region": 13,
     "nombre": "Región Metropolitana"
   }
