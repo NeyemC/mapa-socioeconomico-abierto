@@ -458,7 +458,8 @@ function escribirTextos() {
     : `El total regional se ajusta a Casen. Aquí solo ${n === 1 ? "una comuna tiene" : `${n} comunas tienen`} muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.nse.modelo)} puntos en el índice, contra ${nf1.format(s.nse.casen)} en Casen; ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.${sinCasen}`;
   if (isla) {
     $("#validacion").textContent = "La encuesta Casen no se hace en esta isla, así que no se estima su nivel socioeconómico: solo se muestran datos del Censo.";
-    $("#capas-estimadas").replaceChildren(crear("span", "Estimado"), crear("p", "Sin estimación, porque la encuesta Casen no se hace en la isla.", "ayuda"));
+    $("#capas-estimadas").disabled = true;
+    $("#capa-nota").hidden = false;
     for (const e of [$("#comuna"), $("label[for=comuna]"), $("#ver-tabla")]) e.hidden = true;
   }
 }
@@ -529,12 +530,9 @@ async function iniciar() {
   porCut = new Map(comunas.features.map((f) => [f.properties.cut, f.properties]));
 
   for (const [k, c] of Object.entries(CAPAS)) {
-    const label = crear("label"), input = crear("input");
-    Object.assign(input, { type: "radio", name: "capa", value: k, checked: k === capa });
-    input.onchange = () => { cambiarCapa(k); label.scrollIntoView({ block: "nearest", inline: "center" }); };
-    label.append(input, c.corto);
-    $(c.estimada ? "#capas-estimadas" : "#capas-observadas").append(label);
+    $(c.estimada ? "#capas-estimadas" : "#capas-observadas").append(new Option(c.corto, k, false, k === capa));
   }
+  $("#capa").onchange = (e) => cambiarCapa(e.target.value);
   for (const c of [...porCut.values()].sort((a, b) => a.comuna.localeCompare(b.comuna, "es"))) $("#comuna").append(new Option(c.comuna, c.cut));
   $("#comuna").onchange = (e) => irAComuna(Number(e.target.value));
   $("#region").append(new Option("Chile", "chile", false, esChile), ...lista.map((r) => new Option(r.nombre, r.isla ? `${r.region}-${r.isla}` : r.region, false, r.region === region && (r.isla ?? null) === isla)));

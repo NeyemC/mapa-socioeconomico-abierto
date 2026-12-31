@@ -29,15 +29,19 @@
     <p class="autor" id="colaboracion" hidden></p>
   </header>
 
-  <div id="elegir-region">
+  <div class="elegir">
     <label for="region">Chile o región</label>
     <select id="region" autocomplete="off"></select>
   </div>
 
-  <fieldset id="capas"><legend>Qué mostrar</legend>
-    <div class="grupo" id="capas-estimadas"><span>Estimado</span></div>
-    <div class="grupo" id="capas-observadas"><span>Observado en el Censo</span></div>
-  </fieldset>
+  <div class="elegir">
+    <label for="capa">Qué mostrar</label>
+    <select id="capa" autocomplete="off">
+      <optgroup id="capas-estimadas" label="Estimado"></optgroup>
+      <optgroup id="capas-observadas" label="Observado en el Censo"></optgroup>
+    </select>
+    <p class="ayuda" id="capa-nota" hidden>El índice y los grupos no se estiman aquí, porque la encuesta Casen no se hace en la isla.</p>
+  </div>
 
   <section id="leyenda" aria-live="polite">
     <h2 id="ley-titulo"></h2>
