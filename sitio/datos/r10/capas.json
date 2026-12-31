@@ -1,0 +1,193 @@
+{
+  "region": 10,
+  "nombre": "Región de Los Lagos",
+  "limites": [
+    [
+      -74.405,
+      -44.067
+    ],
+    [
+      -71.581,
+      -40.239
+    ]
+  ],
+  "limites_con_islas": [
+    [
+      -74.405,
+      -44.067
+    ],
+    [
+      -71.581,
+      -40.239
+    ]
+  ],
+  "sin_casen": [
+    10103,
+    10401,
+    10402,
+    10403,
+    10404
+  ],
+  "vistas_islas": {},
+  "colaboracion": null,
+  "vista": [
+    [
+      -73.02,
+      -41.51
+    ],
+    [
+      -72.88,
+      -41.43
+    ]
+  ],
+  "mediana_hogares": 19,
+  "pct_sin_manzana": 2.2,
+  "comunas_comparadas": 3,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 16.5,
+      "casen": 16.9
+    },
+    "de": {
+      "modelo": 40.0,
+      "casen": 38.0
+    },
+    "nse": {
+      "modelo": 34.9,
+      "casen": 35.6
+    }
+  },
+  "zoom_minimo": 7,
+  "zoom_manzanas": 12,
+  "hogares_region": 332395,
+  "errores": {
+    "nse": 0.9,
+    "abc": 1.5,
+    "de": 1.7
+  },
+  "margenes": {
+    "1-9": 14,
+    "10-19": 11,
+    "20-39": 9,
+    "40-99": 8,
+    "100+": 7
+  },
+  "margenes_nse": {
+    "1-9": 13,
+    "10-19": 9,
+    "20-39": 7,
+    "40-99": 6,
+    "100+": 5
+  },
+  "nse_pais": 39.9,
+  "grupos_region": [
+    6.6,
+    31.4,
+    30.9,
+    14.3,
+    7.8,
+    8.1,
+    1.0
+  ],
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 11.3
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 24.5
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 19.0
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 48.2
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 3.9
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 21.1
+    },
+    "nse": {
+      "columna": "nse",
+      "cortes": [
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        65.0
+      ],
+      "region": 35.6
+    },
+    "abc": {
+      "columna": "abc1",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        35.0,
+        70.0
+      ],
+      "region": 16.9
+    },
+    "de": {
+      "columna": "de",
+      "cortes": [
+        10.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 38.0
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "region": 15,
+  "nombre": "Región de Arica y Parinacota",
+  "limites": [
+    [
+      -70.38,
+      -19.23
+    ],
+    [
+      -68.912,
+      -17.498
+    ]
+  ],
+  "limites_con_islas": [
+    [
+      -70.38,
+      -19.23
+    ],
+    [
+      -68.912,
+      -17.498
+    ]
+  ],
+  "sin_casen": [],
+  "vistas_islas": {},
+  "colaboracion": null,
+  "vista": [
+    [
+      -70.33,
+      -18.51
+    ],
+    [
+      -70.26,
+      -18.43
+    ]
+  ],
+  "mediana_hogares": 20,
+  "pct_sin_manzana": 2.9,
+  "comunas_comparadas": 1,
+  "sin_ver_la_region": {
+    "abc1": {
+      "modelo": 17.9,
+      "casen": 16.2
+    },
+    "de": {
+      "modelo": 31.7,
+      "casen": 32.8
+    },
+    "nse": {
+      "modelo": 37.6,
+      "casen": 36.3
+    }
+  },
+  "zoom_minimo": 7,
+  "zoom_manzanas": 12,
+  "hogares_region": 80620,
+  "errores": {
+    "nse": 0.0,
+    "abc": 0.0,
+    "de": 0.0
+  },
+  "margenes": {
+    "1-9": 15,
+    "10-19": 12,
+    "20-39": 10,
+    "40-99": 8,
+    "100+": 7
+  },
+  "margenes_nse": {
+    "1-9": 13,
+    "10-19": 9,
+    "20-39": 8,
+    "40-99": 6,
+    "100+": 5
+  },
+  "nse_pais": 39.9,
+  "grupos_region": [
+    7.0,
+    25.8,
+    34.2,
+    16.8,
+    8.1,
+    7.4,
+    0.7
+  ],
+  "capas": {
+    "esc": {
+      "columna": "escolaridad_18",
+      "cortes": [
+        10.5,
+        11.5,
+        12.5,
+        14.0,
+        15.5
+      ],
+      "region": 12.3
+    },
+    "ter": {
+      "columna": "pct_terciaria",
+      "cortes": [
+        15.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 27.4
+    },
+    "pro": {
+      "columna": "pct_directivos_profesionales",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        30.0,
+        55.0
+      ],
+      "region": 17.8
+    },
+    "int": {
+      "columna": "pct_internet_fija",
+      "cortes": [
+        60.0,
+        70.0,
+        75.0,
+        85.0,
+        90.0
+      ],
+      "region": 68.7
+    },
+    "hac": {
+      "columna": "pct_hacinamiento",
+      "cortes": [
+        1.0,
+        3.0,
+        4.0,
+        7.0,
+        11.0
+      ],
+      "region": 6.9
+    },
+    "arr": {
+      "columna": "pct_arriendo",
+      "cortes": [
+        15.0,
+        20.0,
+        25.0,
+        40.0,
+        55.0
+      ],
+      "region": 26.1
+    },
+    "nse": {
+      "columna": "nse",
+      "cortes": [
+        20.0,
+        30.0,
+        40.0,
+        50.0,
+        65.0
+      ],
+      "region": 36.3
+    },
+    "abc": {
+      "columna": "abc1",
+      "cortes": [
+        5.0,
+        10.0,
+        20.0,
+        35.0,
+        70.0
+      ],
+      "region": 16.2
+    },
+    "de": {
+      "columna": "de",
+      "cortes": [
+        10.0,
+        20.0,
+        30.0,
+        45.0,
+        65.0
+      ],
+      "region": 32.8
+    }
+  }
+}

@@ -1,0 +1,366 @@
+{
+ "comunas": 9,
+ "cuartos": [
+  {
+   "parte": 1,
+   "conglomerados": 133,
+   "hogares": 865,
+   "nse_modelo": 22.4,
+   "nse_casen": 21.0,
+   "abc1_modelo": 2.5,
+   "abc1_casen": 1.0,
+   "de_modelo": 63.2,
+   "de_casen": 66.9
+  },
+  {
+   "parte": 2,
+   "conglomerados": 128,
+   "hogares": 807,
+   "nse_modelo": 28.6,
+   "nse_casen": 29.4,
+   "abc1_modelo": 6.4,
+   "abc1_casen": 9.4,
+   "de_modelo": 46.6,
+   "de_casen": 48.0
+  },
+  {
+   "parte": 3,
+   "conglomerados": 127,
+   "hogares": 769,
+   "nse_modelo": 36.8,
+   "nse_casen": 37.2,
+   "abc1_modelo": 16.4,
+   "abc1_casen": 18.5,
+   "de_modelo": 32.7,
+   "de_casen": 35.1
+  },
+  {
+   "parte": 4,
+   "conglomerados": 131,
+   "hogares": 761,
+   "nse_modelo": 50.6,
+   "nse_casen": 47.9,
+   "abc1_modelo": 39.0,
+   "abc1_casen": 35.9,
+   "de_modelo": 18.8,
+   "de_casen": 21.6
+  }
+ ],
+ "tercios_por_comuna": {
+  "14101": [
+   {
+    "parte": 1,
+    "conglomerados": 86,
+    "hogares": 506,
+    "nse_modelo": 26.4,
+    "nse_casen": 26.2,
+    "abc1_modelo": 4.0,
+    "abc1_casen": 3.9,
+    "de_modelo": 51.0,
+    "de_casen": 52.3
+   },
+   {
+    "parte": 2,
+    "conglomerados": 86,
+    "hogares": 506,
+    "nse_modelo": 36.7,
+    "nse_casen": 38.3,
+    "abc1_modelo": 15.1,
+    "abc1_casen": 19.2,
+    "de_modelo": 30.8,
+    "de_casen": 30.4
+   },
+   {
+    "parte": 3,
+    "conglomerados": 86,
+    "hogares": 451,
+    "nse_modelo": 61.3,
+    "nse_casen": 59.3,
+    "abc1_modelo": 56.3,
+    "abc1_casen": 53.5,
+    "de_modelo": 7.9,
+    "de_casen": 8.6
+   }
+  ],
+  "14103": [
+   {
+    "parte": 1,
+    "conglomerados": 8,
+    "hogares": 52,
+    "nse_modelo": 18.8,
+    "nse_casen": 12.5,
+    "abc1_modelo": 1.3,
+    "abc1_casen": 0.0,
+    "de_modelo": 74.4,
+    "de_casen": 96.6
+   },
+   {
+    "parte": 2,
+    "conglomerados": 8,
+    "hogares": 50,
+    "nse_modelo": 25.9,
+    "nse_casen": 23.8,
+    "abc1_modelo": 3.7,
+    "abc1_casen": 0.0,
+    "de_modelo": 52.2,
+    "de_casen": 54.8
+   },
+   {
+    "parte": 3,
+    "conglomerados": 8,
+    "hogares": 41,
+    "nse_modelo": 31.9,
+    "nse_casen": 29.3,
+    "abc1_modelo": 10.1,
+    "abc1_casen": 10.7,
+    "de_modelo": 40.5,
+    "de_casen": 54.8
+   }
+  ],
+  "14104": [
+   {
+    "parte": 1,
+    "conglomerados": 9,
+    "hogares": 51,
+    "nse_modelo": 19.2,
+    "nse_casen": 19.9,
+    "abc1_modelo": 1.3,
+    "abc1_casen": 0.0,
+    "de_modelo": 72.9,
+    "de_casen": 77.3
+   },
+   {
+    "parte": 2,
+    "conglomerados": 8,
+    "hogares": 55,
+    "nse_modelo": 25.0,
+    "nse_casen": 26.6,
+    "abc1_modelo": 4.0,
+    "abc1_casen": 7.2,
+    "de_modelo": 56.1,
+    "de_casen": 58.7
+   },
+   {
+    "parte": 3,
+    "conglomerados": 8,
+    "hogares": 63,
+    "nse_modelo": 33.2,
+    "nse_casen": 29.4,
+    "abc1_modelo": 9.3,
+    "abc1_casen": 7.6,
+    "de_modelo": 34.4,
+    "de_casen": 39.6
+   }
+  ],
+  "14106": [
+   {
+    "parte": 1,
+    "conglomerados": 9,
+    "hogares": 66,
+    "nse_modelo": 21.2,
+    "nse_casen": 20.7,
+    "abc1_modelo": 2.0,
+    "abc1_casen": 3.8,
+    "de_modelo": 66.0,
+    "de_casen": 67.8
+   },
+   {
+    "parte": 2,
+    "conglomerados": 9,
+    "hogares": 64,
+    "nse_modelo": 27.4,
+    "nse_casen": 28.3,
+    "abc1_modelo": 5.6,
+    "abc1_casen": 7.1,
+    "de_modelo": 48.9,
+    "de_casen": 50.5
+   },
+   {
+    "parte": 3,
+    "conglomerados": 9,
+    "hogares": 60,
+    "nse_modelo": 37.3,
+    "nse_casen": 35.9,
+    "abc1_modelo": 18.0,
+    "abc1_casen": 16.6,
+    "de_modelo": 33.2,
+    "de_casen": 37.6
+   }
+  ],
+  "14107": [
+   {
+    "parte": 1,
+    "conglomerados": 9,
+    "hogares": 67,
+    "nse_modelo": 24.0,
+    "nse_casen": 23.6,
+    "abc1_modelo": 3.2,
+    "abc1_casen": 0.0,
+    "de_modelo": 58.8,
+    "de_casen": 55.0
+   },
+   {
+    "parte": 2,
+    "conglomerados": 8,
+    "hogares": 55,
+    "nse_modelo": 26.7,
+    "nse_casen": 26.6,
+    "abc1_modelo": 5.1,
+    "abc1_casen": 7.3,
+    "de_modelo": 52.2,
+    "de_casen": 53.9
+   },
+   {
+    "parte": 3,
+    "conglomerados": 9,
+    "hogares": 64,
+    "nse_modelo": 32.4,
+    "nse_casen": 32.9,
+    "abc1_modelo": 10.2,
+    "abc1_casen": 13.4,
+    "de_modelo": 38.1,
+    "de_casen": 42.4
+   }
+  ],
+  "14108": [
+   {
+    "parte": 1,
+    "conglomerados": 15,
+    "hogares": 91,
+    "nse_modelo": 18.4,
+    "nse_casen": 13.6,
+    "abc1_modelo": 1.4,
+    "abc1_casen": 0.0,
+    "de_modelo": 75.8,
+    "de_casen": 89.7
+   },
+   {
+    "parte": 2,
+    "conglomerados": 14,
+    "hogares": 86,
+    "nse_modelo": 26.1,
+    "nse_casen": 22.6,
+    "abc1_modelo": 4.7,
+    "abc1_casen": 1.1,
+    "de_modelo": 53.6,
+    "de_casen": 61.5
+   },
+   {
+    "parte": 3,
+    "conglomerados": 15,
+    "hogares": 83,
+    "nse_modelo": 37.8,
+    "nse_casen": 35.2,
+    "abc1_modelo": 18.8,
+    "abc1_casen": 13.4,
+    "de_modelo": 32.8,
+    "de_casen": 32.9
+   }
+  ],
+  "14201": [
+   {
+    "parte": 1,
+    "conglomerados": 18,
+    "hogares": 133,
+    "nse_modelo": 23.1,
+    "nse_casen": 22.4,
+    "abc1_modelo": 2.9,
+    "abc1_casen": 5.1,
+    "de_modelo": 62.1,
+    "de_casen": 66.5
+   },
+   {
+    "parte": 2,
+    "conglomerados": 17,
+    "hogares": 115,
+    "nse_modelo": 31.9,
+    "nse_casen": 31.0,
+    "abc1_modelo": 9.0,
+    "abc1_casen": 8.5,
+    "de_modelo": 38.6,
+    "de_casen": 43.4
+   },
+   {
+    "parte": 3,
+    "conglomerados": 17,
+    "hogares": 104,
+    "nse_modelo": 47.8,
+    "nse_casen": 44.0,
+    "abc1_modelo": 33.3,
+    "abc1_casen": 32.1,
+    "de_modelo": 19.3,
+    "de_casen": 26.2
+   }
+  ],
+  "14202": [
+   {
+    "parte": 1,
+    "conglomerados": 7,
+    "hogares": 48,
+    "nse_modelo": 20.6,
+    "nse_casen": 19.4,
+    "abc1_modelo": 2.0,
+    "abc1_casen": 0.0,
+    "de_modelo": 68.7,
+    "de_casen": 74.9
+   },
+   {
+    "parte": 2,
+    "conglomerados": 7,
+    "hogares": 42,
+    "nse_modelo": 27.8,
+    "nse_casen": 28.4,
+    "abc1_modelo": 5.5,
+    "abc1_casen": 3.9,
+    "de_modelo": 48.4,
+    "de_casen": 43.5
+   },
+   {
+    "parte": 3,
+    "conglomerados": 7,
+    "hogares": 46,
+    "nse_modelo": 33.4,
+    "nse_casen": 34.5,
+    "abc1_modelo": 13.1,
+    "abc1_casen": 17.8,
+    "de_modelo": 40.1,
+    "de_casen": 46.5
+   }
+  ],
+  "14204": [
+   {
+    "parte": 1,
+    "conglomerados": 14,
+    "hogares": 106,
+    "nse_modelo": 21.5,
+    "nse_casen": 22.1,
+    "abc1_modelo": 2.3,
+    "abc1_casen": 2.3,
+    "de_modelo": 65.9,
+    "de_casen": 66.3
+   },
+   {
+    "parte": 2,
+    "conglomerados": 14,
+    "hogares": 105,
+    "nse_modelo": 27.3,
+    "nse_casen": 27.7,
+    "abc1_modelo": 5.5,
+    "abc1_casen": 7.0,
+    "de_modelo": 50.3,
+    "de_casen": 48.0
+   },
+   {
+    "parte": 3,
+    "conglomerados": 14,
+    "hogares": 92,
+    "nse_modelo": 38.5,
+    "nse_casen": 37.6,
+    "abc1_modelo": 16.9,
+    "abc1_casen": 19.0,
+    "de_modelo": 27.5,
+    "de_casen": 31.5
+   }
+  ]
+ }
+}

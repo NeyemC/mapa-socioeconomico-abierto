@@ -32,6 +32,7 @@ SITIO = RAIZ / "sitio" / "datos"
 SALIDA = SITIO / "r13"  # se cambia con --region
 REFERENCIA = SITIO / "r13" / "capas.json"
 ZOOM_MANZANAS = 12
+DE_NORTE_A_SUR = [15, 1, 2, 3, 4, 5, 13, 6, 7, 16, 8, 9, 14, 10, 11, 12]
 ZOOM_MAXIMO = 13  # más cerca se amplía la misma tesela, con precisión de cerca de 1 m
 CLASES = 6
 
@@ -185,8 +186,11 @@ def escribir_comunas() -> pd.Series:
 
 
 def escribir_regiones() -> None:
-    lista = [{"region": int(r), "nombre": d["corto"]} for r, d in l.regiones().items()
-             if (SITIO / f"r{int(r):02d}" / "capas.json").exists()]
+    todas = l.regiones()
+    lista = [{"region": r, "nombre": todas[str(r)]["corto"]} for r in DE_NORTE_A_SUR
+             if (SITIO / f"r{r:02d}" / "capas.json").exists()]
+    lista += [{"region": x["region"], "isla": v["cut"], "nombre": v["nombre"]}
+              for x in list(lista) for v in todas[str(x["region"])].get("vistas_propias", [])]
     (SITIO / "regiones.json").write_text(
         json.dumps(lista, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

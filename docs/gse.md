@@ -48,14 +48,7 @@ Va de 0, si todos los hogares fueran E, a 100, si todos fueran AB. En Casen 2024
 
 Al predecir comunas no vistas, la correlación con Casen por conglomerado es de 0,91. La del ABC1 es de 0,87 y la de D y E, de 0,80.
 
-| Índice NSE | Sin ver la región, modelo / Casen | Error medio por comuna |
-|---|---:|---:|
-| Metropolitana | 45,1 / 46,5 | 2,3 puntos (27 comunas) |
-| Tarapacá | 38,0 / 38,9 | dice poco: 2 comunas |
-| Valparaíso | 38,6 / 37,8 | 1,4 puntos (10 comunas) |
-| Biobío | 36,9 / 36,2 | 1,3 puntos (9 comunas) |
-| La Araucanía | 33,0 / 30,9 | 2,2 puntos (5 comunas) |
-| Aysén | 38,4 / 41,8 | dice poco: 2 comunas |
+La tabla con las 16 regiones está en [Todas las regiones](#todas-las-regiones).
 
 El margen típico, al 90 %, va de ± 5 puntos en lugares de 100 hogares o más a ± 12 o 13 en los de menos de 10. Con conglomerados no vistos, el valor observado cae dentro del margen el 96 % de las veces.
 
@@ -94,6 +87,34 @@ En promedio, los errores no se compensan. En comunas concretas puede haber difer
 En Peñalolén el modelo suaviza algo los extremos, y en Las Condes se queda corto en el tercio más bajo. En Tarapacá solo se puede probar en Iquique y Alto Hospicio: el cuarto más bajo da 4,5 % contra 3,3 %, y el más alto, 47,5 % contra 52,0 %.
 
 Esta prueba no es una validación independiente de cada manzana. Usa la misma encuesta, aunque con comunas no vistas, y los datos de Casen en vez de los del Censo. Casen tampoco publica la ubicación de los conglomerados, así que no se pueden contrastar con manzanas concretas.
+
+### Todas las regiones
+
+Cada región se predijo sin usar ninguno de sus hogares y sin ajustar el total. La última columna es otra prueba: el error en las comunas con 200 hogares encuestados o más, sin usar los datos de la comuna, pero con el total regional ajustado.
+
+| Región | Índice, modelo / Casen | ABC1 | D y E | Error medio del índice por comuna |
+|---|---:|---:|---:|---:|
+| Arica y Parinacota | 37,6 / 36,3 | 17,9 / 16,2 | 31,7 / 32,8 | dice poco: 1 comuna |
+| Tarapacá | 38,0 / 38,9 | 18,8 / 20,0 | 31,5 / 30,5 | dice poco: 2 comunas |
+| Antofagasta | 39,6 / 41,6 | 21,5 / 23,4 | 30,4 / 26,1 | dice poco: 2 comunas |
+| Atacama | 35,7 / 37,0 | 16,8 / 17,9 | 36,9 / 33,2 | 2,0 puntos (3 comunas) |
+| Coquimbo | 35,1 / 34,5 | 16,3 / 15,9 | 38,4 / 39,3 | 1,3 puntos (3 comunas) |
+| Valparaíso | 38,6 / 37,8 | 20,5 / 19,0 | 32,7 / 32,9 | 1,4 puntos (10 comunas) |
+| Metropolitana | 45,1 / 46,5 | 30,1 / 31,5 | 25,0 / 23,5 | 2,3 puntos (27 comunas) |
+| O'Higgins | 32,6 / 34,1 | 13,1 / 14,1 | 42,8 / 39,3 | 1,2 puntos (7 comunas) |
+| Maule | 31,3 / 29,9 | 12,3 / 11,1 | 46,2 / 48,4 | 1,1 puntos (8 comunas) |
+| Ñuble | 32,5 / 31,2 | 13,9 / 13,3 | 44,5 / 47,3 | 1,4 puntos (3 comunas) |
+| Biobío | 36,9 / 36,2 | 19,7 / 18,0 | 37,6 / 38,1 | 1,3 puntos (9 comunas) |
+| La Araucanía | 33,0 / 30,9 | 14,6 / 13,6 | 43,9 / 48,7 | 2,2 puntos (5 comunas) |
+| Los Ríos | 35,4 / 34,6 | 17,2 / 17,2 | 39,1 / 42,0 | 1,4 puntos (4 comunas) |
+| Los Lagos | 34,9 / 35,6 | 16,5 / 16,9 | 40,0 / 38,0 | 0,9 puntos (3 comunas) |
+| Aysén | 38,4 / 41,8 | 20,4 / 25,5 | 33,2 / 29,8 | dice poco: 2 comunas |
+| Magallanes | 41,2 / 43,9 | 22,7 / 26,0 | 26,8 / 22,6 | dice poco: 2 comunas |
+
+- **Donde el modelo falla más sin ver la región.** En el ABC1 se queda corto en Aysén (5,1 puntos) y Magallanes (3,3). En D y E se queda corto en La Araucanía (4,8) y se pasa en Antofagasta (4,3) y Magallanes (4,2). El ajuste al total regional lo corrige en conjunto, no en cada lugar.
+- **Donde casi no se puede comprobar.** En Arica y Parinacota solo Arica tiene muestra suficiente. Como el total regional se ajusta a Casen, esa comuna calza por construcción.
+- **Magallanes.** En sus dos comunas comparables, el error en D y E es de 4,4 puntos, el mayor del país.
+- **Comunas sin Casen.** Son diez: Ollagüe, Isla de Pascua, Juan Fernández, Cochamó, Chaitén, Futaleufú, Hualaihué, Palena, Guaitecas y O'Higgins. Muestran sus datos del Censo, pero no el GSE.
 
 ### Tarapacá
 
@@ -166,15 +187,15 @@ En grupos de Casen de 3 a 20 hogares, el valor observado cayó dentro del margen
 
 `scripts/revisar_gse.py` busca estimaciones raras, que las pruebas por comuna no detectan porque se diluyen: demasiadas personas por hogar, un ABC1 muy lejos de lo habitual para la escolaridad del lugar, o muy distinto al de las vecinas sin que la escolaridad lo explique. Se creó después de encontrar cárceles mostradas como 100 % ABC1. Aplicado a esa versión, marca los ocho casos con más de 95 % de ABC1 y un recinto colectivo.
 
-En la versión actual marca 31 lugares en la Región Metropolitana, con 283 hogares, 33 en Valparaíso, con 187, 14 en Biobío, con 114, 10 en La Araucanía, con 59, 1 en Aysén, con 6, y ninguno en Tarapacá. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
+En la versión actual marca 158 lugares en todo el país, con 1.092 hogares. Son casi todos manzanas chicas, donde pocas personas mueven el resultado. Una marca no significa que haya un error.
 
 También se comprobó en Casen, con conglomerados no vistos, que el margen funciona cuando trabaja poca gente: con 2 ocupados o menos, el valor observado cae dentro el 92 % de las veces.
 
 ## Límites
 
 - **No se puede comprobar una manzana en particular.** Lo validado es el método, con grupos de hogares de tamaño parecido y con comunas.
-- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 215 en la Región Metropolitana, 131 en Valparaíso, 49 en Biobío, 13 en Tarapacá, 52 en La Araucanía y 16 en Aysén. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
+- **Los recintos colectivos no se estiman.** El INE cuenta en la manzana a quienes viven en cárceles, residencias o cuarteles, y a personas en situación de calle, pero Casen solo encuesta hogares. El tamaño del hogar se calcula sin esas personas y, donde son más de un 20 % (y al menos 5), la manzana queda sin estimación. Son 788 en todo el país. Las zonas y comunas suman solo el resto de sus manzanas; el caso extremo es la zona 1311401008, en Las Condes, donde queda fuera el 64 % de los hogares. Una versión anterior no hacía esta separación y mostraba algunas cárceles como 100 % ABC1.
 - **El margen es aproximado.** No incluye posibles errores de la regla de clasificación.
 - **Los extremos se suavizan.** En las comunas con menos ABC1, el modelo tiende a estimar unos puntos de más.
-- **El grupo más probable simplifica demasiado.** Cerca del 60 % de las manzanas queda en C3, y E y C1b casi no aparecen. Conviene leer el reparto completo.
+- **El grupo más probable simplifica demasiado.** Cerca de la mitad de las manzanas queda en C3 y un 37 % en D, y E y C1b casi no aparecen. Conviene leer el reparto completo.
 - **No sirve para hogares.** No debe usarse para asignar beneficios ni excluir a nadie.

@@ -22,6 +22,8 @@ nombre = "Región de Valparaíso"
 corto = "Región de Valparaíso"
 vista = [[-71.68, -33.09], [-71.42, -32.95]]
 islas_lejanas = [5201, 5104]  # quedan fuera de la vista general
+# Con su propia opción en el selector, aunque sean parte de la región.
+vistas_propias = [{ cut = 5201, nombre = "Rapa Nui (Isla de Pascua)" }, { cut = 5104, nombre = "Archipiélago Juan Fernández" }]
 sin_casen = [5201, 5104]  # Isla de Pascua y Juan Fernández: Casen no las encuesta, así que no se estima
 comunas = 38
 n_per = 1896053
@@ -65,6 +67,111 @@ n_per = 100745
 n_hog = 39964
 n_vp = 52208
 n_vp_ocupada = 42610
+
+[2]
+nombre = "Región de Antofagasta"
+corto = "Región de Antofagasta"
+vista = [[-70.43, -23.71], [-70.35, -23.55]]
+sin_casen = [2202]
+comunas = 9
+n_per = 635416
+n_hog = 213747
+n_vp = 231618
+n_vp_ocupada = 212563
+
+[3]
+nombre = "Región de Atacama"
+corto = "Región de Atacama"
+vista = [[-70.36, -27.41], [-70.25, -27.33]]
+comunas = 9
+n_per = 299180
+n_hog = 103057
+n_vp = 139427
+n_vp_ocupada = 106038
+
+[4]
+nombre = "Región de Coquimbo"
+corto = "Región de Coquimbo"
+vista = [[-71.36, -30.02], [-71.2, -29.87]]
+comunas = 15
+n_per = 832864
+n_hog = 292567
+n_vp = 372592
+n_vp_ocupada = 298891
+
+[6]
+nombre = "Región del Libertador General Bernardo O'Higgins"
+corto = "Región de O'Higgins"
+vista = [[-70.79, -34.21], [-70.67, -34.12]]
+comunas = 33
+n_per = 987228
+n_hog = 350372
+n_vp = 407809
+n_vp_ocupada = 357577
+
+[7]
+nombre = "Región del Maule"
+corto = "Región del Maule"
+vista = [[-71.7, -35.47], [-71.6, -35.39]]
+comunas = 30
+n_per = 1123008
+n_hog = 406964
+n_vp = 486421
+n_vp_ocupada = 417343
+
+[10]
+nombre = "Región de Los Lagos"
+corto = "Región de Los Lagos"
+vista = [[-73.02, -41.51], [-72.88, -41.43]]
+sin_casen = [10103, 10401, 10402, 10403, 10404]
+simplificar = { metros = 60, islote_km2 = 0.25 }
+comunas = 30
+n_per = 890284
+n_hog = 332395
+n_vp = 403894
+n_vp_ocupada = 348641
+
+[12]
+nombre = "Región de Magallanes y de la Antártica Chilena"
+corto = "Región de Magallanes"
+vista = [[-70.96, -53.19], [-70.87, -53.11]]
+zoom_minimo = 5
+simplificar = { metros = 200, islote_km2 = 1 }
+comunas = 10  # la cartografía del INE no incluye la comuna Antártica (60 personas, sin hogares)
+n_per = 166537
+n_hog = 63062
+n_vp = 76492
+n_vp_ocupada = 67130
+
+[14]
+nombre = "Región de Los Ríos"
+corto = "Región de Los Ríos"
+vista = [[-73.28, -39.86], [-73.18, -39.79]]
+comunas = 12
+n_per = 398230
+n_hog = 148643
+n_vp = 183358
+n_vp_ocupada = 155172
+
+[15]
+nombre = "Región de Arica y Parinacota"
+corto = "Región de Arica y Parinacota"
+vista = [[-70.33, -18.51], [-70.26, -18.43]]
+comunas = 4
+n_per = 244569
+n_hog = 80620
+n_vp = 88362
+n_vp_ocupada = 79276
+
+[16]
+nombre = "Región de Ñuble"
+corto = "Región de Ñuble"
+vista = [[-72.15, -36.65], [-72.05, -36.57]]
+comunas = 21
+n_per = 512289
+n_hog = 190402
+n_vp = 234706
+n_vp_ocupada = 196212
 
 [13]
 nombre = "Región Metropolitana de Santiago"

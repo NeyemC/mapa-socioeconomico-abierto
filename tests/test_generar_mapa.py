@@ -30,6 +30,8 @@ def test_cuantil_ponderado():
 def test_regiones_publicadas_calzan_con_el_script():
     regiones = json.loads((m.SITIO / "regiones.json").read_text(encoding="utf-8"))
     assert {str(r["region"]) for r in regiones} == set(m.l.regiones())
+    regiones = [r for r in regiones if "isla" not in r]
+    assert [r["region"] for r in regiones] == m.DE_NORTE_A_SUR
     cortes = []
     for r in regiones:
         carpeta = m.SITIO / f"r{r['region']:02d}"

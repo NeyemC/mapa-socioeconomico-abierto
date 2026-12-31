@@ -51,6 +51,86 @@ archivo = "cartografia_censo2024_R11.zip"
 mb = 72.4
 extraer = true
 
+[censo_cartografia_antofagasta]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Antofagasta (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R02.zip"
+archivo = "cartografia_censo2024_R02.zip"
+mb = 19.3
+extraer = true
+
+[censo_cartografia_atacama]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Atacama (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R03.zip"
+archivo = "cartografia_censo2024_R03.zip"
+mb = 14.0
+extraer = true
+
+[censo_cartografia_coquimbo]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Coquimbo (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R04.zip"
+archivo = "cartografia_censo2024_R04.zip"
+mb = 31.6
+extraer = true
+
+[censo_cartografia_ohiggins]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de O'Higgins (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R06.zip"
+archivo = "cartografia_censo2024_R06.zip"
+mb = 29.6
+extraer = true
+
+[censo_cartografia_maule]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región del Maule (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R07.zip"
+archivo = "cartografia_censo2024_R07.zip"
+mb = 38.2
+extraer = true
+
+[censo_cartografia_los_lagos]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Los Lagos (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R10.zip"
+archivo = "cartografia_censo2024_R10.zip"
+mb = 50.5
+extraer = true
+
+[censo_cartografia_magallanes]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Magallanes (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R12.zip"
+archivo = "cartografia_censo2024_R12.zip"
+mb = 279.9
+extraer = true
+
+[censo_cartografia_los_rios]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Los Ríos (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R14.zip"
+archivo = "cartografia_censo2024_R14.zip"
+mb = 20.9
+extraer = true
+
+[censo_cartografia_arica]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Arica y Parinacota (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R15.zip"
+archivo = "cartografia_censo2024_R15.zip"
+mb = 4.8
+extraer = true
+
+[censo_cartografia_nuble]
+grupo = "censo"
+descripcion = "Cartografía censal 2024, Región de Ñuble (geoparquet)"
+url = "https://storage.googleapis.com/bktdescargascenso2024/Cartografia/GEOPARQUET/Cartograf%C3%ADa_censo2024_R16.zip"
+archivo = "cartografia_censo2024_R16.zip"
+mb = 21.1
+extraer = true
+
 [censo_manzana]
 grupo = "censo"
 descripcion = "Base manzana-entidad Censo 2024, todo el país (csv)"

@@ -64,5 +64,5 @@ def test_elegir_region(monkeypatch):
 
 
 def test_nombre_comuna():
-    r = l.nombre_comuna(pd.Series(["ISLA DE MAIPO", "ÑUÑOA"]))
-    assert r.tolist() == ["Isla de Maipo", "Ñuñoa"]
+    r = l.nombre_comuna(pd.Series(["ISLA DE MAIPO", "ÑUÑOA", "VIÑA DEL MAR", "SAN PEDRO DE LA PAZ", "LA UNIÓN"]))
+    assert r.tolist() == ["Isla de Maipo", "Ñuñoa", "Viña del Mar", "San Pedro de la Paz", "La Unión"]

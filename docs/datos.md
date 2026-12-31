@@ -1,6 +1,6 @@
 # Datos
 
-Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá, `r05_` para Valparaíso, `r08_` para Biobío, `r09_` para La Araucanía y `r11_` para Aysén.
+Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). Los archivos llevan su número: `r13_` para la Región Metropolitana, `r01_` para Tarapacá, y así con las 16.
 
 ## Datos limpios del Censo
 
@@ -8,51 +8,31 @@ Los scripts trabajan con una región a la vez (`--region`, 13 si no se indica). 
 
 ### Cuadratura con el INE
 
-| Región Metropolitana | INE | En el mapa | Sin manzana asignada | Diferencia |
-|---|---:|---:|---:|---:|
-| Personas | 7.400.741 | 7.291.744 | 108.997 | 0 |
-| Hogares | 2.599.621 | 2.557.483 | 42.138 | 0 |
-| Viviendas particulares | 2.763.387 | 2.721.369 | 42.018 | 0 |
-| Viviendas particulares ocupadas | 2.619.563 | 2.577.833 | 41.730 | 0 |
+En las 16 regiones, lo que está en el mapa más lo que no tiene manzana asignada suma exactamente el total del INE:
 
-| Tarapacá | INE | En el mapa | Sin manzana asignada | Diferencia |
-|---|---:|---:|---:|---:|
-| Personas | 369.806 | 358.910 | 10.896 | 0 |
-| Hogares | 121.511 | 117.717 | 3.794 | 0 |
-| Viviendas particulares | 143.175 | 139.405 | 3.770 | 0 |
-| Viviendas particulares ocupadas | 122.072 | 118.328 | 3.744 | 0 |
+| Región | Personas | sin manzana | Hogares | sin manzana | Viviendas | Viviendas ocupadas |
+|---|---:|---:|---:|---:|---:|---:|
+| Arica y Parinacota | 244.569 | 7.139 | 80.620 | 2.396 | 88.362 | 79.276 |
+| Tarapacá | 369.806 | 10.896 | 121.511 | 3.794 | 143.175 | 122.072 |
+| Antofagasta | 635.416 | 17.027 | 213.747 | 6.571 | 231.618 | 212.563 |
+| Atacama | 299.180 | 4.283 | 103.057 | 1.683 | 139.427 | 106.038 |
+| Coquimbo | 832.864 | 15.628 | 292.567 | 6.469 | 372.592 | 298.891 |
+| Valparaíso | 1.896.053 | 29.143 | 701.072 | 11.026 | 913.524 | 729.193 |
+| Metropolitana | 7.400.741 | 108.997 | 2.599.621 | 42.138 | 2.763.387 | 2.619.563 |
+| O'Higgins | 987.228 | 5.491 | 350.372 | 1.992 | 407.809 | 357.577 |
+| Maule | 1.123.008 | 8.522 | 406.964 | 3.365 | 486.421 | 417.343 |
+| Ñuble | 512.289 | 4.083 | 190.402 | 1.726 | 234.706 | 196.212 |
+| Biobío | 1.613.059 | 6.999 | 579.170 | 2.545 | 660.465 | 585.187 |
+| La Araucanía | 1.010.423 | 6.877 | 373.360 | 2.789 | 480.958 | 392.995 |
+| Los Ríos | 398.230 | 4.710 | 148.643 | 1.908 | 183.358 | 155.172 |
+| Los Lagos | 890.284 | 19.459 | 332.395 | 8.328 | 403.894 | 348.641 |
+| Aysén | 100.745 | 2.394 | 39.964 | 880 | 52.208 | 42.610 |
+| Magallanes | 166.537 | 2.576 | 63.062 | 991 | 76.492 | 67.130 |
+| **Chile** | **18.480.432** | **254.224** | **6.596.527** | **98.601** | **7.638.396** | **6.730.463** |
 
-| Aysén | INE | En el mapa | Sin manzana asignada | Diferencia |
-|---|---:|---:|---:|---:|
-| Personas | 100.745 | 98.351 | 2.394 | 0 |
-| Hogares | 39.964 | 39.084 | 880 | 0 |
-| Viviendas particulares | 52.208 | 51.330 | 878 | 0 |
-| Viviendas particulares ocupadas | 42.610 | 41.732 | 878 | 0 |
-
-En Aysén, los límites comunales se dibujan con menos detalle y sin los islotes de menos de 0,25 km², porque los canales tienen casi 10.000 islas. Las manzanas y entidades no cambian.
-
-| Valparaíso | INE | En el mapa | Sin manzana asignada | Diferencia |
-|---|---:|---:|---:|---:|
-| Personas | 1.896.053 | 1.866.910 | 29.143 | 0 |
-| Hogares | 701.072 | 690.046 | 11.026 | 0 |
-| Viviendas particulares | 913.524 | 902.542 | 10.982 | 0 |
-| Viviendas particulares ocupadas | 729.193 | 718.254 | 10.939 | 0 |
-
-| Biobío | INE | En el mapa | Sin manzana asignada | Diferencia |
-|---|---:|---:|---:|---:|
-| Personas | 1.613.059 | 1.606.060 | 6.999 | 0 |
-| Hogares | 579.170 | 576.625 | 2.545 | 0 |
-| Viviendas particulares | 660.465 | 657.936 | 2.529 | 0 |
-| Viviendas particulares ocupadas | 585.187 | 582.662 | 2.525 | 0 |
-
-| La Araucanía | INE | En el mapa | Sin manzana asignada | Diferencia |
-|---|---:|---:|---:|---:|
-| Personas | 1.010.423 | 1.003.546 | 6.877 | 0 |
-| Hogares | 373.360 | 370.571 | 2.789 | 0 |
-| Viviendas particulares | 480.958 | 478.128 | 2.830 | 0 |
-| Viviendas particulares ocupadas | 392.995 | 390.180 | 2.815 | 0 |
-
-En La Araucanía, 23.595 viviendas ocupadas (6 %) no tuvieron entrevista, por moradores ausentes u otras razones. Sus hogares no están en los datos.
+- **Antártica.** El Censo contó 60 personas en la comuna, todas fuera de hogares. La cartografía del INE no la incluye, así que no se dibuja ni se suma.
+- **Islas del sur.** En Los Lagos, Aysén y Magallanes, los límites comunales se dibujan con menos detalle y sin los islotes más chicos, porque los canales tienen miles de islas. Las manzanas y entidades no cambian.
+- **La Araucanía.** 23.595 viviendas ocupadas (6 %) no tuvieron entrevista, por moradores ausentes u otras razones. Sus hogares no están en los datos.
 
 El INE asigna a un «contenedor comunal» los registros que no pudo ubicar en una manzana. No se pueden dibujar, pero sí se suman en `rNN_comunas.csv`.
 
@@ -114,10 +94,13 @@ Las cifras de esta lista son de la Región Metropolitana, salvo que se indique o
 | `capas.json` | Cortes de color, promedios regionales, errores y vista inicial |
 | `codigos.json` | Ubicación de cada código INE, para el buscador |
 
-`sitio/datos/regiones.json` lista las regiones disponibles para el selector.
+`sitio/datos/regiones.json` lista las opciones del selector: las regiones, Rapa Nui y Juan Fernández.
 
-## Agregar una región
+`scripts/generar_chile.py` escribe la portada en `sitio/datos/chile/`: `comunas.geojson`, `regiones.geojson` y `capas.json`. Chile aparece en tres franjas, cada una a su propia escala. Sus coordenadas son solo para ese dibujo: no sirven para medir ni ubicar lugares.
+
+## Cómo se agregó cada región
 
 1. Suma su cartografía a `fuentes.toml`.
 2. Suma sus totales oficiales y su vista inicial a `controles.toml`.
 3. Corre los pasos 2 a 4 con `--region`.
+4. Actualiza la portada con `scripts/generar_chile.py`.

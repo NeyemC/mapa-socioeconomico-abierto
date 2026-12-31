@@ -148,6 +148,7 @@ footer { font-size: 13px; color: var(--tinta-2); margin-top: auto; }
   font: 600 12px/1.1 "Libre Franklin", system-ui, sans-serif; color: var(--tinta); text-align: center; white-space: nowrap; pointer-events: none;
   text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo);
 }
+.etiqueta.franja { font-size: 15px; font-weight: 700; padding-bottom: 8px; }
 .etiqueta.oculta { visibility: hidden; }
 [data-tema="oscuro"] .etiqueta { text-shadow: none; -webkit-text-stroke: 3px var(--halo); paint-order: stroke fill; }
 
@@ -174,6 +175,7 @@ dialog h2 { font-size: 18px; }
   #mapa { grid-column: 1; grid-row: 1; height: 100%; min-height: 0; }
   #tema { grid-column: 1; }
   #nivel { grid-column: 1; margin: 56px 56px 0 10px; justify-self: start; }
+  .chile #nivel { margin: 16px 56px 0; justify-self: center; }
   .maplibregl-ctrl-scale { display: none; }
   #panel {
     grid-row: 2; height: auto; max-height: 52dvh; border-right: 0; border-top: 1px solid var(--linea);

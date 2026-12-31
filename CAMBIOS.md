@@ -1,5 +1,13 @@
 # Cambios
 
+## 3.0 (30 de diciembre de 2026)
+
+- **Todo Chile:** se suman Arica y Parinacota, Antofagasta, Atacama, Coquimbo, O'Higgins, Maule, Ñuble, Los Ríos, Los Lagos y Magallanes. Son 189.047 manzanas y entidades rurales con estimación.
+- **Nueva portada:** el país por comuna, en tres franjas. Los enlaces guardados de versiones anteriores siguen funcionando.
+- Rapa Nui y Juan Fernández tienen su propia vista, con datos del Censo.
+- Ollagüe y cinco comunas de Los Lagos muestran datos del Censo, pero no el GSE, porque Casen no las encuesta.
+- Las estimaciones de las seis regiones anteriores no cambian.
+
 ## 2.1 (29 de diciembre de 2026)
 
 - Aysén, con la colaboración de [Pablo Caro Mansilla](https://www.linkedin.com/in/pablo-caro-mansilla-989490120/), que replicó la metodología de forma independiente y llegó al mismo resultado.

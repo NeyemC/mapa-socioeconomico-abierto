@@ -49,7 +49,7 @@ const avisar = (texto, error = false) => {
 
 const params = new URLSearchParams(location.search), pedida = params.get("capa");
 let capa = pedida in CAPAS ? pedida : "nse";
-let regiones, datos, meta, comunas, porCut, mapa, elegida = null, sobre = null;
+let regiones, islas, isla = null, esChile = false, datos, meta, comunas, porCut, mapa, elegida = null, sobre = null;
 
 /* Lee trozos del archivo si el servidor lo permite; si no (por ejemplo,
    python -m http.server), lo baja completo una sola vez.
@@ -75,6 +75,13 @@ async function abrirTeselas(protocolo, nombre) {
   }
 }
 
+/* Capas con datos: en la portada, las comunas; en una región, zonas y manzanas. */
+// En el celular se deja espacio para los controles y la atribución.
+const angosto = () => innerWidth <= 760;
+const margenChile = () => (angosto() ? { top: 86, bottom: 46, left: 14, right: 26 } : 24);
+const rellenos = () => (esChile ? ["comunas-relleno"] : ["zonas", "manzanas"]);
+/* Con qué se compara cada lugar: en las islas, la región dice poco. */
+const ambito = () => (esChile || isla ? "Chile" : "Región");
 const colorDe = (k) => CAPAS[k].categoria ? ["match", ["get", k], ...COLORES_GSE.flatMap((c, i) => [i, tono(c)]), tono("sin")] : [
   "case", ["==", ["typeof", ["get", k]], "number"],
   ["step", ["get", k], tono(COLORES[0]), ...meta.capas[k].cortes.flatMap((c, i) => [c, tono(COLORES[i + 1])])],
@@ -98,7 +105,7 @@ function pintarLeyenda() {
   }
   const { cortes, region } = meta.capas[capa];
   $("#ley-titulo").textContent = titulo;
-  $("#ley-nota").textContent = `${nota}. Región: ${valor(region, capa)}${capa === "nse" ? `. Chile: ${valor(meta.nse_pais, "nse")}` : ""}`;
+  $("#ley-nota").textContent = `${nota}. ${ambito()}: ${valor(region, capa)}${capa === "nse" && ambito() !== "Chile" ? `. Chile: ${valor(meta.nse_pais, "nse")}` : ""}`;
   const f = (n) => new Intl.NumberFormat("es-CL").format(n);
   $("#ley-colores").replaceChildren(...COLORES.map((color, i) => {
     const li = crear("li"), muestra = crear("i");
@@ -115,20 +122,25 @@ function cambiarCapa(k) {
   const u = new URL(location.href);
   u.searchParams.set("capa", k);
   history.replaceState(history.state, "", u);
-  for (const s of ["zonas", "manzanas"]) mapa.setPaintProperty(s, "fill-color", colorDe(k));
+  for (const s of rellenos()) mapa.setPaintProperty(s, "fill-color", colorDe(k));
   pintarLeyenda();
   if (elegida) pintarFicha(elegida);
 }
 
 /* Cada región tiene su carpeta de datos; cambiar de región recarga la página. */
 const carpeta = (region) => `datos/r${String(region).padStart(2, "0")}`;
-function irARegion(region, codigo) {
+function irARegion(region, { codigo, comuna, isla: cut } = {}) {
   const u = new URL(location.pathname, location.href);
   u.searchParams.set("region", region);
+  if (cut) u.searchParams.set("isla", cut);
+  if (comuna) u.searchParams.set("comuna", comuna);
   u.searchParams.set("capa", capa);
   if (codigo) u.searchParams.set("codigo", codigo);
   location.assign(u);
 }
+
+const regionDe = (cut) => Math.floor(cut / 1000);
+const irAIslaOComuna = (cut) => irARegion(regionDe(cut), islas.some((i) => i.isla === cut) ? { isla: cut } : { comuna: cut });
 
 /* Código INE de manzana: comuna (5), distrito (2), área (1), zona o localidad (3), manzana o entidad (3).
    El de zona no lleva área: comuna (5), distrito (2), zona (3).
@@ -224,7 +236,7 @@ function pintarFicha({ p, punto }) {
     if (p.poc === 1) ficha.append(crear("p", "Tiene menos de 10 hogares: un solo hogar cambia mucho el resultado.", "aviso"));
     ficha.append(bloqueGse(p, c), crear("h3", "Datos del Censo"));
     const tabla = crear("table"), th = crear("thead"), tb = crear("tbody"), fila = crear("tr");
-    fila.append(...["Indicador", "Aquí", "Comuna", "Región"].map((t) => crear("th", t)));
+    fila.append(...["Indicador", "Aquí", isla ? "Isla" : "Comuna", ambito()].map((t) => crear("th", t)));
     th.append(fila);
     for (const k of OBSERVADAS) {
       const tr = crear("tr", null, k === capa ? "activa" : "");
@@ -245,7 +257,7 @@ function pintarFicha({ p, punto }) {
 function elegir(nueva) {
   elegida = nueva;
   const id = nueva ? nueva.p.id : "";
-  for (const s of ["zonas", "manzanas"]) mapa.setFilter(`${s}-elegida`, ["==", ["get", "id"], id]);
+  for (const s of rellenos()) mapa.setFilter(`${s}-elegida`, ["==", ["get", "id"], id]);
   $("#panel").classList.toggle("con-ficha", !!nueva);
   if (nueva) {
     pintarFicha(nueva);
@@ -256,6 +268,8 @@ function elegir(nueva) {
 }
 
 function irAComuna(cut) {
+  if (esChile) return cut ? irAIslaOComuna(cut) : mapa.fitBounds(meta.limites, { padding: margenChile() });
+  if (!isla && islas.some((i) => i.isla === cut)) return irAIslaOComuna(cut);
   const f = comunas.features.find((x) => x.properties.cut === cut);
   if (!f) return mapa.fitBounds(meta.limites, { padding: 20 });
   if (meta.vistas_islas[cut]) return mapa.fitBounds(meta.vistas_islas[cut], { padding: 30 });
@@ -271,11 +285,13 @@ async function buscarCodigo(texto) {
   if (!/^\d+$/.test(id)) throw new Error("Escribe solo los números del código.");
   // Aldea, zona o manzana: 6, 9 o 13 dígitos si la comuna usa 4, y uno más si usa 5.
   const largo = [6, 9, 13].includes(id.length) ? 4 : 5, comuna = Number(id.slice(0, largo));
-  if (!porCut.has(comuna)) {
-    const otra = regiones.find((r) => r.region === Math.floor(comuna / 1000));
-    if (otra && otra.region !== meta.region) return irARegion(otra.region, id);
-    throw new Error(`Los primeros ${largo} dígitos no corresponden a una comuna de las regiones disponibles.`);
+  if (esChile || !porCut.has(comuna)) {
+    const otra = regiones.find((r) => r.region === regionDe(comuna));
+    if (otra && otra.region !== meta.region) return irARegion(otra.region, { codigo: id, isla: islas.find((i) => i.isla === comuna)?.isla });
+    throw new Error(`Los primeros ${largo} dígitos no corresponden a una comuna de Chile.`);
   }
+  if (islas.some((i) => i.isla === comuna) && isla !== comuna) return irARegion(meta.region, { codigo: id, isla: comuna });
+  if (isla && isla !== comuna) return irARegion(meta.region, { codigo: id });
   codigos ??= fetch(`${datos}/codigos.json`).then((r) => (r.ok ? r.json() : Promise.reject()));
   let todos;
   try {
@@ -407,6 +423,22 @@ function armarEtiquetas() {
 
 /* Textos que dependen de la región. */
 function escribirTextos() {
+  const errores = `${nf1.format(meta.errores.nse)} puntos en el índice, ${nf1.format(meta.errores.abc)} en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
+  $("#mar-min").textContent = meta.margenes_nse["100+"];
+  $("#mar-max").textContent = meta.margenes_nse["1-9"];
+  $("#mediana").textContent = meta.mediana_hogares;
+  $("#sin-manzana").textContent = nf1.format(meta.pct_sin_manzana);
+  if (esChile) {
+    document.title = "Mapa socioeconómico abierto de Chile";
+    $("#mapa").setAttribute("aria-label", "Mapa de Chile por comuna, en tres franjas");
+    $("#titulo-region").textContent = "Chile, Censo y Casen 2024";
+    $("#codigo").placeholder = "13118041004034";
+    $("#comuna").options[0].textContent = "Todo Chile";
+    $("#ley-pocos").hidden = $("#calles-opcion").hidden = true;
+    $("#ficha").replaceChildren(crear("p", "Cada comuna es un promedio y esconde diferencias grandes. Toca una para ver sus manzanas.", "ayuda"), crear("p", "Las tres franjas están a escalas distintas.", "ayuda"));
+    $("#validacion").textContent = `El total de cada región se ajusta a Casen. En las ${meta.comunas_comparadas} comunas con 200 hogares encuestados o más, y sin usar sus propios datos, el error medio fue de ${errores}. En las demás, la estimación casi no se puede comprobar comuna por comuna, y en ${meta.sin_casen.length} no hay encuesta Casen, así que no se estima.`;
+    return;
+  }
   document.title = `Mapa socioeconómico abierto: ${meta.nombre}`;
   $("#mapa").setAttribute("aria-label", `Mapa de la ${meta.nombre}`);
   $("#titulo-region").textContent = `${meta.nombre}, Censo y Casen 2024`;
@@ -421,14 +453,14 @@ function escribirTextos() {
   }
   const n = meta.comunas_comparadas, s = meta.sin_ver_la_region;
   const sinCasen = meta.sin_casen.length ? ` En ${meta.sin_casen.map((c) => porCut.get(c).comuna).join(" y ")} no hay encuesta Casen, así que no se estima.` : "";
-  const errores = `${nf1.format(meta.errores.nse)} puntos en el índice, ${nf1.format(meta.errores.abc)} en ABC1 y ${nf1.format(meta.errores.de)} en D y E`;
   $("#validacion").textContent = n >= 5
     ? `El total regional se ajusta a Casen. En las ${n} comunas con más muestra, y sin usar sus propios datos, el error medio fue de ${errores}. En las otras ${porCut.size - n - meta.sin_casen.length}, Casen encuestó menos de 200 hogares y la estimación casi no se puede comprobar comuna por comuna.${sinCasen}`
-    : `El total regional se ajusta a Casen. Aquí solo ${n} comunas tienen muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.nse.modelo)} puntos en el índice, contra ${nf1.format(s.nse.casen)} en Casen; ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.${sinCasen}`;
-  $("#mar-min").textContent = meta.margenes_nse["100+"];
-  $("#mar-max").textContent = meta.margenes_nse["1-9"];
-  $("#mediana").textContent = meta.mediana_hogares;
-  $("#sin-manzana").textContent = nf1.format(meta.pct_sin_manzana);
+    : `El total regional se ajusta a Casen. Aquí solo ${n === 1 ? "una comuna tiene" : `${n} comunas tienen`} muestra suficiente para comparar, así que la prueba comunal dice poco. En otra prueba, el modelo no vio ningún hogar de la región ni se ajustó a su total: estimó ${nf1.format(s.nse.modelo)} puntos en el índice, contra ${nf1.format(s.nse.casen)} en Casen; ${nf1.format(s.abc1.modelo)} % de ABC1, contra ${nf1.format(s.abc1.casen)} % en Casen, y ${nf1.format(s.de.modelo)} % de D y E, contra ${nf1.format(s.de.casen)} %. En las comunas chicas, la estimación casi no se puede comprobar.${sinCasen}`;
+  if (isla) {
+    $("#validacion").textContent = "La encuesta Casen no se hace en esta isla, así que no se estima su nivel socioeconómico: solo se muestran datos del Censo.";
+    $("#capas-estimadas").replaceChildren(crear("span", "Estimado"), crear("p", "Sin estimación, porque la encuesta Casen no se hace en la isla.", "ayuda"));
+    for (const e of [$("#comuna"), $("label[for=comuna]"), $("#ver-tabla")]) e.hidden = true;
+  }
 }
 
 /* --- Tema claro u oscuro --- */
@@ -436,10 +468,11 @@ function repintar() {
   const poner = (id, propiedad, nombre) => mapa.getLayer(id) && mapa.setPaintProperty(id, propiedad, tono(nombre));
   poner("fondo", "background-color", "fondo-mapa");
   poner("comunas-fondo", "fill-color", "sin");
+  poner("comunas-borde", "line-color", "borde-zona");
   poner("comunas", "line-color", "tinta");
   poner("zonas-borde", "line-color", "borde-zona");
   poner("manzanas-borde", "line-color", "borde-manzana");
-  for (const s of ["zonas", "manzanas"]) {
+  for (const s of rellenos()) {
     mapa.setPaintProperty(s, "fill-color", colorDe(capa));
     poner(`${s}-elegida`, "line-color", "elegida");
   }
@@ -452,7 +485,7 @@ const oscuro = () => raiz.dataset.tema === "oscuro";
 function ponerTema(tema) {
   raiz.dataset.tema = tema;
   $("#tema").textContent = oscuro() ? "Tema claro" : "Tema oscuro";
-  if (mapa?.getLayer("manzanas")) repintar();
+  if (mapa?.getLayer(rellenos()[0])) repintar();
 }
 function armarTema() {
   const guardado = () => { try { return localStorage.getItem("socioeconomico-tema"); } catch { return null; } };
@@ -472,13 +505,27 @@ async function iniciar() {
   const protocolo = new pmtiles.Protocol();
   maplibregl.addProtocol("pmtiles", protocolo.tile);
   let zonas, manzanas;
-  regiones = await json("datos/regiones.json");
-  const region = (regiones.find((r) => r.region === Number(params.get("region"))) ?? regiones.find((r) => r.region === 13)).region;
-  datos = carpeta(region);
-  [meta, comunas, zonas, manzanas] = await Promise.all([
+  const lista = await json("datos/regiones.json");
+  regiones = lista.filter((r) => !r.isla);
+  islas = lista.filter((r) => r.isla);
+  // Sin región se abre Chile, salvo en los enlaces de versiones anteriores, que apuntaban a Santiago.
+  const antiguo = !params.has("region") && (params.has("codigo") || /m=/.test(location.hash));
+  const region = regiones.find((r) => r.region === (antiguo ? 13 : Number(params.get("region"))))?.region;
+  esChile = !region;
+  document.body.classList.toggle("chile", esChile);
+  datos = esChile ? "datos/chile" : carpeta(region);
+  let bordes = null;
+  [meta, comunas, zonas, manzanas, bordes] = await Promise.all([
     json(`${datos}/capas.json`), json(`${datos}/comunas.geojson`),
-    abrirTeselas(protocolo, "zonas"), abrirTeselas(protocolo, "manzanas"),
+    ...(esChile ? [null, null, json(`${datos}/regiones.geojson`)] : [abrirTeselas(protocolo, "zonas"), abrirTeselas(protocolo, "manzanas"), null]),
   ]);
+  isla = islas.find((i) => i.region === region && i.isla === Number(params.get("isla")))?.isla ?? null;
+  if (isla) {
+    const pais = await json("datos/chile/capas.json");
+    for (const k of Object.keys(meta.capas)) meta.capas[k].region = pais.capas[k].region;
+    Object.assign(meta, { nombre: islas.find((i) => i.isla === isla).nombre, vista: meta.vistas_islas[isla], limites: meta.vistas_islas[isla], colaboracion: null });
+    if (CAPAS[capa].estimada) capa = "esc";
+  }
   porCut = new Map(comunas.features.map((f) => [f.properties.cut, f.properties]));
 
   for (const [k, c] of Object.entries(CAPAS)) {
@@ -490,8 +537,11 @@ async function iniciar() {
   }
   for (const c of [...porCut.values()].sort((a, b) => a.comuna.localeCompare(b.comuna, "es"))) $("#comuna").append(new Option(c.comuna, c.cut));
   $("#comuna").onchange = (e) => irAComuna(Number(e.target.value));
-  $("#region").append(...regiones.map((r) => new Option(r.nombre, r.region, false, r.region === region)));
-  $("#region").onchange = (e) => irARegion(e.target.value);
+  $("#region").append(new Option("Chile", "chile", false, esChile), ...lista.map((r) => new Option(r.nombre, r.isla ? `${r.region}-${r.isla}` : r.region, false, r.region === region && (r.isla ?? null) === isla)));
+  $("#region").onchange = (e) => {
+    const [r, cut] = e.target.value.split("-");
+    irARegion(r, { isla: cut });
+  };
   escribirTextos();
   $("#ver-acerca").onclick = () => $("#acerca").showModal();
   pintarLeyenda();
@@ -502,45 +552,54 @@ async function iniciar() {
   const marca = { "line-color": tono("elegida"), "line-width": 2.5 };
   // Una región muy alta necesita más espacio a los lados para verse entera.
   const holgura = meta.zoom_minimo < 7 ? [9, 3] : [1.5, 1];
+  const estilo = esChile ? {
+    fuentes: { comunas: { type: "geojson", data: comunas }, regiones: { type: "geojson", data: bordes } },
+    capas: [
+      { id: "comunas-relleno", type: "fill", source: "comunas", paint: { "fill-color": colorDe(capa) } },
+      { id: "comunas-borde", type: "line", source: "comunas", paint: { "line-color": tono("borde-zona"), "line-width": 0.4, "line-opacity": 0.7 } },
+      { id: "comunas", type: "line", source: "regiones", paint: { "line-color": tono("tinta"), "line-width": 0.9, "line-opacity": 0.8 } },
+    ],
+  } : {
+    fuentes: { zonas: { type: "vector", url: zonas }, manzanas: { type: "vector", url: manzanas }, comunas: { type: "geojson", data: comunas } },
+    capas: [
+      // Lo que el INE no asigna a ninguna entidad se ve como "Sin dato".
+      { id: "comunas-fondo", type: "fill", source: "comunas", maxzoom: meta.zoom_manzanas, paint: { "fill-color": tono("sin"), "fill-antialias": false } },
+      { ...relleno("zonas"), maxzoom: meta.zoom_manzanas },
+      borde("zonas", "borde", { "line-color": tono("borde-zona"), "line-width": 0.4, "line-opacity": 0.6 }, { maxzoom: meta.zoom_manzanas }),
+      { ...relleno("manzanas"), minzoom: meta.zoom_manzanas },
+      borde("manzanas", "borde", { "line-color": tono("borde-manzana"), "line-width": 0.5, "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0, 15, 0.8] }, { minzoom: 13 }),
+      { id: "comunas", type: "line", source: "comunas", paint: { "line-color": tono("tinta"), "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 13, 2], "line-opacity": 0.75 } },
+      borde("zonas", "elegida", marca, { maxzoom: meta.zoom_manzanas, filter: ["==", ["get", "id"], ""] }),
+      borde("manzanas", "elegida", marca, { minzoom: meta.zoom_manzanas, filter: ["==", ["get", "id"], ""] }),
+    ],
+  };
+  const limites = isla ? meta.limites : meta.limites_con_islas;
   mapa = new maplibregl.Map({
     container: "mapa",
-    hash: "m",
-    bounds: meta.vista,
-    minZoom: meta.zoom_minimo, maxZoom: 18,
-    maxBounds: [[meta.limites_con_islas[0][0] - holgura[0], meta.limites_con_islas[0][1] - holgura[1]], [meta.limites_con_islas[1][0] + holgura[0], meta.limites_con_islas[1][1] + holgura[1]]],
+    ...(esChile
+      ? { bounds: meta.limites, fitBoundsOptions: { padding: margenChile() }, minZoom: 1, maxZoom: 10 }
+      : {
+        hash: "m", bounds: meta.vista, minZoom: isla ? 8 : meta.zoom_minimo, maxZoom: 18,
+        maxBounds: [[limites[0][0] - holgura[0], limites[0][1] - holgura[1]], [limites[1][0] + holgura[0], limites[1][1] + holgura[1]]],
+      }),
     dragRotate: false, pitchWithRotate: false, touchPitch: false,
     attributionControl: false,
     style: {
       version: 8,
       glyphs: CALLES.letras,
-      sources: {
-        zonas: { type: "vector", url: zonas },
-        manzanas: { type: "vector", url: manzanas },
-        comunas: { type: "geojson", data: comunas },
-      },
-      layers: [
-        { id: "fondo", type: "background", paint: { "background-color": tono("fondo-mapa") } },
-        // Lo que el INE no asigna a ninguna entidad se ve como "Sin dato".
-        { id: "comunas-fondo", type: "fill", source: "comunas", maxzoom: meta.zoom_manzanas, paint: { "fill-color": tono("sin"), "fill-antialias": false } },
-        { ...relleno("zonas"), maxzoom: meta.zoom_manzanas },
-        borde("zonas", "borde", { "line-color": tono("borde-zona"), "line-width": 0.4, "line-opacity": 0.6 }, { maxzoom: meta.zoom_manzanas }),
-        { ...relleno("manzanas"), minzoom: meta.zoom_manzanas },
-        borde("manzanas", "borde", { "line-color": tono("borde-manzana"), "line-width": 0.5, "line-opacity": ["interpolate", ["linear"], ["zoom"], 13, 0, 15, 0.8] }, { minzoom: 13 }),
-        { id: "comunas", type: "line", source: "comunas", paint: { "line-color": tono("tinta"), "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 13, 2], "line-opacity": 0.75 } },
-        borde("zonas", "elegida", marca, { maxzoom: meta.zoom_manzanas, filter: ["==", ["get", "id"], ""] }),
-        borde("manzanas", "elegida", marca, { minzoom: meta.zoom_manzanas, filter: ["==", ["get", "id"], ""] }),
-      ],
+      sources: estilo.fuentes,
+      layers: [{ id: "fondo", type: "background", paint: { "background-color": tono("fondo-mapa") } }, ...estilo.capas],
     },
     locale: { "NavigationControl.ZoomIn": "Acercar", "NavigationControl.ZoomOut": "Alejar", "Map.Title": "Mapa", "AttributionControl.ToggleAttribution": "Mostrar fuentes" },
   });
   mapa.touchZoomRotate.disableRotation();
   mapa.keyboard.disableRotation();
   mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-  mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
+  if (!esChile) mapa.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
   mapa.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: "Fuente: INE, Censo 2024; MDSF, Casen 2024; matriz GSE AIM 2023. Procesamiento propio (CC BY-SA 4.0)" }), "bottom-right");
   window.mapaML = mapa; // para inspeccionarlo desde la consola
 
-  const rotulo = () => avisar(mapa.getZoom() >= meta.zoom_manzanas ? "Manzanas" : "Zonas censales. Acércate para ver manzanas");
+  const rotulo = () => avisar(esChile ? (angosto() ? "Toca una comuna" : "Toca una comuna para ver sus manzanas") : mapa.getZoom() >= meta.zoom_manzanas ? "Manzanas" : "Zonas censales. Acércate para ver manzanas");
   mapa.on("error", (e) => {
     console.error(e.error);
     if (esDeCalles(e)) {
@@ -553,7 +612,13 @@ async function iniciar() {
   repintar(); // por si el tema cambió mientras cargaba
   rotulo();
   mapa.on("zoomend", rotulo);
-  armarCalles();
+  if (esChile) {
+    for (const f of meta.franjas) {
+      const el = crear("div", null, "etiqueta franja");
+      el.append(crear("span", f.nombre));
+      new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([f.lon, f.lat]).addTo(mapa);
+    }
+  } else armarCalles();
   armarEtiquetas();
   armarBuscador();
   if (params.get("codigo")) {
@@ -564,19 +629,33 @@ async function iniciar() {
     $("#buscar").requestSubmit();
   }
 
+  const pedidaComuna = Number(params.get("comuna"));
+  if (!esChile && porCut.has(pedidaComuna)) {
+    $("#comuna").value = pedidaComuna;
+    const u = new URL(location.href);
+    u.searchParams.delete("comuna");
+    history.replaceState(history.state, "", u);
+    irAComuna(pedidaComuna);
+  }
+
   const globo = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
-  const activas = () => [mapa.getZoom() >= meta.zoom_manzanas ? "manzanas" : "zonas"];
+  const activas = () => esChile ? rellenos() : [mapa.getZoom() >= meta.zoom_manzanas ? "manzanas" : "zonas"];
   if (matchMedia("(hover: hover)").matches) {
     mapa.on("mousemove", (e) => {
       const f = mapa.queryRenderedFeatures(e.point, { layers: activas() })[0];
       mapa.getCanvas().style.cursor = f ? "pointer" : "";
       if (!f) { sobre = null; return globo.remove(); }
-      const p = f.properties, clave = p.id + capa;
+      const p = f.properties, clave = (p.id ?? p.cut) + capa;
       globo.setLngLat(e.lngLat);
       if (sobre !== clave) {
         sobre = clave;
         const caja = crear("div");
         const d = CAPAS[capa].estimada && leerGse(p), i = { abc: 7, de: 9, nse: 11 }[capa];
+        if (esChile) {
+          caja.append(crear("b", p.comuna), crear("div", CAPAS[capa].categoria ? (p.top == null ? "Sin dato" : `${GRUPOS[p.top]}, con ${nf.format(Math.round(p[`gse_${GRUPOS[p.top]}`]))} % de los hogares`) : `${CAPAS[capa].corto}: ${valor(p[capa], capa)}`));
+          globo.setDOMContent(caja).addTo(mapa);
+          return;
+        }
         if (CAPAS[capa].categoria) caja.append(crear("b", d ? `${GRUPOS[p.top]}, con ${nf.format(Math.round(d[p.top]))} % de los hogares` : "Sin dato"));
         else caja.append(crear("b", valor(p[capa], capa)));
         if (d && !CAPAS[capa].categoria) caja.append(crear("div", `Margen: entre ${capa === "nse" ? `${Math.round(d[i])} y ${Math.round(d[i + 1])}` : rango(d[i], d[i + 1])}`));
@@ -588,6 +667,17 @@ async function iniciar() {
   }
   mapa.on("click", (e) => {
     const f = mapa.queryRenderedFeatures(e.point, { layers: activas() })[0];
+    if (esChile) {
+      if (!f) return;
+      // Con mouse el valor ya se vio al pasar; con el dedo se muestra antes de entrar.
+      if (matchMedia("(hover: hover)").matches) return irAIslaOComuna(f.properties.cut);
+      const caja = crear("div"), ir = crear("button", "Ver sus manzanas", "enlace");
+      ir.type = "button";
+      ir.onclick = () => irAIslaOComuna(f.properties.cut);
+      caja.append(crear("b", f.properties.comuna), crear("div", CAPAS[capa].categoria ? GRUPOS[f.properties.top] ?? "Sin dato" : `${CAPAS[capa].corto}: ${valor(f.properties[capa], capa)}`), ir);
+      globo.setLngLat(e.lngLat).setDOMContent(caja).addTo(mapa);
+      return;
+    }
     elegir(f ? { p: f.properties, punto: e.lngLat } : null);
   });
 }

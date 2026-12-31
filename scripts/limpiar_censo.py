@@ -122,7 +122,10 @@ def a_numero(serie: pd.Series) -> pd.Series:
 
 def nombre_comuna(serie: pd.Series) -> pd.Series:
     """'ISLA DE MAIPO' -> 'Isla de Maipo'."""
-    return serie.str.title().str.replace(" De ", " de ", regex=False)
+    r = serie.str.title()
+    for mal, bien in ((" De ", " de "), (" Del ", " del "), (" de La ", " de la ")):
+        r = r.str.replace(mal, bien, regex=False)
+    return r
 
 
 def suma(df: pd.DataFrame, columnas: list[str]) -> pd.Series:

@@ -1,11 +1,43 @@
 [
   {
+    "region": 15,
+    "nombre": "Región de Arica y Parinacota"
+  },
+  {
     "region": 1,
     "nombre": "Región de Tarapacá"
   },
   {
+    "region": 2,
+    "nombre": "Región de Antofagasta"
+  },
+  {
+    "region": 3,
+    "nombre": "Región de Atacama"
+  },
+  {
+    "region": 4,
+    "nombre": "Región de Coquimbo"
+  },
+  {
     "region": 5,
     "nombre": "Región de Valparaíso"
+  },
+  {
+    "region": 13,
+    "nombre": "Región Metropolitana"
+  },
+  {
+    "region": 6,
+    "nombre": "Región de O'Higgins"
+  },
+  {
+    "region": 7,
+    "nombre": "Región del Maule"
+  },
+  {
+    "region": 16,
+    "nombre": "Región de Ñuble"
   },
   {
     "region": 8,
@@ -16,11 +48,29 @@
     "nombre": "Región de La Araucanía"
   },
   {
+    "region": 14,
+    "nombre": "Región de Los Ríos"
+  },
+  {
+    "region": 10,
+    "nombre": "Región de Los Lagos"
+  },
+  {
     "region": 11,
     "nombre": "Región de Aysén"
   },
   {
-    "region": 13,
-    "nombre": "Región Metropolitana"
+    "region": 12,
+    "nombre": "Región de Magallanes"
+  },
+  {
+    "region": 5,
+    "isla": 5201,
+    "nombre": "Rapa Nui (Isla de Pascua)"
+  },
+  {
+    "region": 5,
+    "isla": 5104,
+    "nombre": "Archipiélago Juan Fernández"
   }
 ]

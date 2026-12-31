@@ -1,6 +1,6 @@
 # Mapa socioeconómico abierto
 
-Índice de nivel socioeconómico y grupos GSE AIM estimados para cada manzana de seis regiones de Chile (Tarapacá, Valparaíso, Biobío, La Araucanía, Aysén y Metropolitana), con datos públicos, código abierto y su margen de error.
+Índice de nivel socioeconómico y grupos GSE AIM estimados para cada manzana de Chile, en las 16 regiones, con datos públicos, código abierto y su margen de error.
 
 Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de inteligencia artificial (Claude) para programar, probar los modelos y documentar.
 
@@ -19,9 +19,9 @@ Desarrollado por Neyem Cares ([NeyemC](https://github.com/NeyemC)), con apoyo de
 - **Seis indicadores del Censo 2024, sin modelo:** escolaridad, educación terciaria, directivos y profesionales, internet fija, hacinamiento y arriendo.
 - **Una ficha por lugar,** con los siete grupos (E, D, C3, C2, C1b, C1a y AB), el margen de error y la comparación con la comuna y la región.
 - **Búsqueda por código INE** de manzana, entidad rural, zona o aldea, y una tabla por comuna.
-- **Seis regiones,** con los mismos colores para que se puedan comparar.
+- **Las 16 regiones,** con los mismos colores para que se puedan comparar, y Rapa Nui y Juan Fernández como vistas propias.
 
-De lejos se ven zonas censales y, al acercarse, manzanas.
+El mapa abre con todo Chile por comuna, en tres franjas. Al tocar una comuna se llega a sus manzanas. Dentro de cada región, de lejos se ven zonas censales y, al acercarse, manzanas.
 
 ## Cómo funciona
 
@@ -29,7 +29,7 @@ Casen tiene ingresos, pero encuesta pocos hogares. El Censo cubre casi todos los
 
 1. **Clasificar.** Cada hogar de Casen 2024 recibe su grupo con la matriz GSE AIM 2023, que cruza educación, ocupación e ingreso.
 2. **Aprender.** Una regresión logística multinomial aprende cómo se relaciona cada grupo con 17 variables que también están en el Censo.
-3. **Aplicar.** El modelo estima los siete grupos en cada manzana y entidad rural: 52.080 en la Región Metropolitana (98,0 % de sus hogares), 22.820 en Valparaíso (97,4 %), 18.184 en Biobío (99,1 %), 13.923 en La Araucanía (98,7 %), 3.106 en Tarapacá (96,2 %) y 1.838 en Aysén (94,8 %).
+3. **Aplicar.** El modelo estima los siete grupos en 189.047 manzanas y entidades rurales, donde vive el 97,8 % de los hogares del país.
 4. **Ajustar y validar.** El total regional se ajusta a Casen. Las comunas no se ajustan: sirven para comprobar el resultado.
 
 ### Qué tan bien estima
@@ -40,6 +40,8 @@ En las 27 comunas de la Región Metropolitana con 200 hogares encuestados o más
 |---|---:|---:|
 | Error medio | 3,5 puntos | 3,3 puntos |
 | Correlación con Casen | 0,98 | 0,94 |
+
+En todo el país hay 91 comunas con esa muestra, y el error medio es de 2,3 puntos en ABC1 y 2,6 en D y E. El detalle por región está en [el método](docs/gse.md#todas-las-regiones).
 
 En Tarapacá solo Iquique y Alto Hospicio tienen muestra suficiente, así que la prueba fue otra: el modelo no vio ningún hogar de la región ni se ajustó a su total.
 
@@ -68,7 +70,7 @@ Abre <http://localhost:8000>. No funciona abriendo `index.html` con doble clic.
 
 ### Reproducir todo desde las fuentes
 
-Necesitas Python 3.11 o superior, unos 408 MB de descarga y un equipo con más de 8 GB de memoria: el paso 3 ocupa unos 6 GB al leer Casen. Los otros pasos usan menos de 1 GB.
+Necesitas Python 3.11 o superior, unos 918 MB de descarga y un equipo con más de 8 GB de memoria: los pasos 3 y 5 ocupan unos 6 GB al leer Casen.
 
 ```bash
 python3 -m venv .venv
@@ -80,9 +82,10 @@ python3 scripts/limpiar_censo.py     # 2. ordena el Censo y lo cuadra con el INE
 python3 scripts/estimar_gse.py       # 3. estima los grupos socioeconómicos
 python3 scripts/revisar_gse.py       #    opcional: lista estimaciones que conviene mirar
 python3 scripts/generar_mapa.py      # 4. actualiza los datos del sitio
+python3 scripts/generar_chile.py     # 5. actualiza la portada, cuando estén todas las regiones
 ```
 
-Los pasos 2 a 4 trabajan con la Región Metropolitana. Para otra región, repítelos con su número: `--region 1` (Tarapacá), `5` (Valparaíso), `8` (Biobío), `9` (La Araucanía) u `11` (Aysén).
+Los pasos 2 a 4 trabajan con la Región Metropolitana. Para otra región, repítelos con su número, por ejemplo `--region 1` para Tarapacá.
 
 En Windows, usa `python` en vez de `python3`. En Ubuntu, si falla el primer comando, instala `python3-venv`.
 
@@ -92,7 +95,7 @@ El paso 2 se detiene si los totales no coinciden con los que publica el INE. `de
 
 | Ruta | Contenido |
 |---|---|
-| `scripts/` | Los cuatro pasos, en orden, la revisión de estimaciones raras y la validación dentro de las comunas |
+| `scripts/` | Los cinco pasos, en orden, la revisión de estimaciones raras y la validación dentro de las comunas |
 | `modelo/` | Matriz GSE AIM 2023 y resultados de la validación |
 | `sitio/` | La página: HTML, JavaScript y datos ya procesados. No usa servidor ni base de datos |
 | `docs/` | [Datos y variables](docs/datos.md), [método y límites](docs/gse.md) y [licencias](docs/licencias.md) |
@@ -108,14 +111,14 @@ Las bases originales quedan en `data/`, que no se sube al repositorio.
 - **Los extremos se suavizan.** En las comunas con menos ABC1, el modelo tiende a estimar unos puntos de más.
 - **Los recintos colectivos quedan fuera.** Donde más de un 20 % de las personas no vive en hogares (cárceles, residencias, cuarteles), no se estima.
 - **Las diferencias pequeñas son empates.** Muchas manzanas tienen menos de 30 hogares, así que conviene mirar el margen.
-- **El grupo más probable simplifica demasiado.** Cerca del 60 % de las manzanas queda en C3, aunque casi siempre hay varios grupos mezclados.
-- **Las comunas chicas casi no se pueden comprobar.** En Camiña, Casen encuestó 25 hogares.
+- **El grupo más probable simplifica demasiado.** Cerca de la mitad de las manzanas queda en C3 y un 37 % en D, aunque casi siempre hay varios grupos mezclados.
+- **Las comunas chicas casi no se pueden comprobar.** En Camiña, Casen encuestó 25 hogares, y en diez comunas no hay encuesta, así que no se estiman.
 - **Casen no está diseñada para representar comunas.** El Ministerio no recomienda estimaciones a ese nivel; aquí se usan solo como contraste.
 
 ## Lo que viene
 
-- Lograr que alguien externo reproduzca los resultados.
-- Sumar más regiones, hasta cubrir todo el país.
+- Lograr que alguien externo reproduzca los resultados de más regiones, como ya se hizo con Aysén.
+- Reconocer mejor al grupo AB en las comunas de más ingresos.
 
 ¿Encontraste un barrio que no calza o un error? [Abre un issue](https://github.com/NeyemC/mapa-socioeconomico-abierto/issues) con el código INE de la manzana.
 
